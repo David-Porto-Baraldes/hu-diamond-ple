@@ -516,3 +516,64 @@ def test_websocket_cancel_sends_done_within_grace_window(
       await server.wait_closed()
 
   asyncio.run(_run())
+
+
+def test_thinking_length_stall_recovers_by_lowering_effort(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  """Verifies empty `finish='length'` thinking stalls step down effort and emit tool calls."""
+  monkeypatch.setenv("MODEL_NAME", "gemini-4-neon")
+  (tmp_path / "task.md").write_text("Build output/submission.zip", encoding="utf-8")
+
+  def _make_empty_length_chunk() -> list[Any]:
+    delta = types.SimpleNamespace(
+        content=None, reasoning_content="deeply overthinking...", tool_calls=None, model_extra={}
+    )
+    return [
+        types.SimpleNamespace(
+            choices=[types.SimpleNamespace(delta=delta, finish_reason="length")],
+            usage=types.SimpleNamespace(
+                prompt_tokens=1200,
+                completion_tokens=65536,
+                prompt_tokens_details=types.SimpleNamespace(cached_tokens=800),
+            ),
+        )
+    ]
+
+  recorded_requests: list[dict[str, Any]] = []
+  scripted_turns = [
+      # Turn 1: hits length ceiling purely in internal reasoning (empty text & calls)
+      _make_empty_length_chunk(),
+      # Turn 2: after automatic step-down to medium effort + modular alert, emits write_file!
+      _make_tool_chunk(
+          "call_mod_1",
+          "write_file",
+          {"path": "output/result.csv", "content": "id,val\n1,42.0\n"},
+      ),
+      # Turn 3: finishes cleanly
+      _make_text_chunk("Created output/result.csv."),
+      # Verifier Round 1: PASS
+      _make_text_chunk("PASS"),
+  ]
+
+  class FakeCompletions:
+    async def create(self, **kwargs: Any) -> FakeChunkStream:
+      recorded_requests.append(kwargs)
+      return FakeChunkStream(scripted_turns.pop(0))
+
+  fake_client = types.SimpleNamespace(
+      chat=types.SimpleNamespace(completions=FakeCompletions())
+  )
+
+  async def _run() -> None:
+    session = LocalContainerFakeSession(tmp_path, "Build output/result.csv", timeout_sec=3600.0)
+    harness = serve.DiamondHarness(session, client=fake_client)  # type: ignore[arg-type]
+    final_msg = await harness.run()
+
+    assert "output/result.csv" in final_msg
+    assert (tmp_path / "output" / "result.csv").is_file()
+    assert recorded_requests[0]["reasoning_effort"] == "high"
+    assert recorded_requests[1]["reasoning_effort"] == "medium"
+    assert recorded_requests[2]["reasoning_effort"] == "high"
+
+  asyncio.run(_run())

@@ -106,23 +106,28 @@ CONTEXT_MARGIN = 1024
 ENGINEER_SYSTEM = """You are a Principal Physical, Structural, Mechanical, Civil, and Electrical Engineer working inside an isolated Linux container (no internet access). `bash` starts in `{workdir}`.{mcp_section}{recon_section}
 
 ## Engineering Execution & Optimization Protocol
-1. **Complete Discovery First**: Inspect all relevant input files (drawings, PDFs, spreadsheets, CAD/IFC/DXF, JSON/YAML specs) and any task MCP application records (`emails`, `sheets`, `tickets`, `docs`) before locking your design.
-2. **Exact Units & Numerical Precision**: Never compute by hand. Write Python scripts for all physics, code equations (ASCE/IBC/ACI/AISC/NEC/ASHRAE), life-cycle cost, hydraulics, heat transfer, structural loads, and geometry. Track SI vs US Customary units explicitly (`kip`, `psf`, `ksi`, `ft`, `in`, `AWG`/`kcmil`, `kVA`, `gpm`, `Pa`, `kN`, `MPa`).
-3. **100% Hard-Constraint Feasibility (Zero Violations)**: Every hard safety, code, clearance/clash, schema, and deliverable-path constraint must hold simultaneously. Leave a clean numerical safety margin (`>= 1e-5` relative margin) on continuous inequalities so rounding never triggers a boundary violation.
-4. **Mathematical Optimization of Design Objectives**: When multiple valid designs exist and an objective is evaluated (minimum cost, NPV/LCC, steel/deck weight, cable/conduit size, pier/footing volume, routing length/bends, pressure loss), DO NOT stop at a naive feasible design. Use `scipy.optimize` (`milp`, `linprog`, `minimize`), discrete catalog search, or dynamic programming in Python to find the certified optimal feasible solution.
-5. **Deliverable Hygiene & Path Exactness**:
-   - Write deliverables ONLY to the exact paths, filenames, and formats requested (watch `{workdir}` so relative paths never duplicate prefixes like `/filesystem/filesystem/...`).
-   - Put temporary scratch scripts/data under `/tmp/hu_work` (never pollute `{workdir}` or deliverable folders with extra unrequested files, and never use symlinks for deliverables).
-   - Generate real binary Office/PDF/CAD/ZIP files via Python libraries, never renamed plain text.
-   - For non-trivial deliverables, call `inspect_deliverables` before finishing to verify zero `NaN`/`Inf`/`#REF!` errors, valid `.zip`/`.xlsx`/`.ifc`/`.pdf` headers, and non-empty outputs.
-6. **Executive Final Answer**: You have roughly {minutes} minutes total. When finished, reply WITHOUT calling any tool: provide a clear, structured summary listing every deliverable path, MCP actions taken, governing engineering calculations with units, constraint margins, and optimized objective values (graders evaluate your final message alongside your files)."""
+1. **Complete Discovery & Cross-Document Audit First**: Inspect all relevant input files (drawings, PDFs, spreadsheets, CAD/IFC/DXF, JSON/YAML specs, lab test reports, monitoring logs, RFIs, submittal/verification registers) and any task MCP application records (`emails`, `sheets`, `tickets`, `docs`, `calendar`) before locking your design. Explicitly check for and document inter-document discrepancies: drawing revision-block dates vs. cited dates, superseded/cancelled specs, laboratory index values (e.g., LL/PI/moisture) vs. geotechnical summary ranges, routing of field/monitoring records, and upstream schedule hold-points across coupled building blocks or phases.
+2. **Exact Units & Numerical Precision**: Never compute by hand. Write modular Python scripts under `/tmp/hu_work` for all physics, code equations (ASCE/IBC/ACI/AISC/NEC/ASHRAE/UFC), life-cycle cost, hydraulics, heat transfer, structural loads, and geometry. Track SI vs US Customary units explicitly (`kip`, `psf`, `ksi`, `ft`, `in`, `AWG`/`kcmil`, `kVA`, `gpm`, `Pa`, `kN`, `MPa`).
+3. **100% Hard-Constraint Feasibility & Clause Register Completeness**:
+   - Every hard safety, code, clearance/clash, schema, and deliverable-path constraint must hold simultaneously. Leave a clean numerical safety margin (`>= 1e-5` relative margin) on continuous inequalities so rounding never triggers a boundary violation.
+   - Whenever a task asks for a `constraint_register` (CSV or XLSX), exhaustively register EVERY governing code/project clause across EVERY constraint family (structural, thermal, electrical, hydraulic, geometric, procurement, documentation) while citing ONLY active/governing documents (never superseded ones), at most one document and <=3 clauses per row, and ensuring every number in a row matches the cited clause exactly.
+   - Re-derive governing scenario IDs (`S01`..`S10`, etc.) and demand/capacity ratios directly from your final numerical solver output so summary sheets never drift from your final design.
+4. **Mathematical Optimization of Design Objectives**: When multiple valid designs exist and an objective is evaluated (minimum cost, NPV/LCC, steel/deck weight, cable/conduit size, pier/footing volume, routing length/bends, pressure loss, flush duration/water), DO NOT stop at a naive feasible design. Use `scipy.optimize` (`milp`, `linprog`, `minimize`), discrete catalog search, or dynamic programming in Python to find the certified optimal feasible solution.
+5. **Early Complete Deliverable & Modular Script Discipline (CRITICAL)**:
+   - **Early Complete Deliverable**: As soon as your core calculations/optimization converge (always within your first ~25 tool calls), write a FIRST COMPLETE, valid version of every requested deliverable (e.g., `output/submission.zip`, `.docx`, `.ifc`, `.xlsx`, `.py`) to its exact target path on disk, then refine and overwrite it in place! Never leave `output/` empty while running endless sensitivity scripts.
+   - **Modular Packaging Scripts**: Keep each Python generator script focused and modular (`< 300` lines per file: e.g., one script for CSV/XLSX tables, one for DXF/PDF/DOCX, one for `submission.zip` packaging) so you never exhaust your single-turn output token budget before emitting a tool call.
+   - Write deliverables ONLY to the exact paths, filenames, and formats requested (watch `{workdir}` so relative paths never duplicate prefixes like `/filesystem/filesystem/...`), keep scratch files strictly in `/tmp/hu_work`, never use symlinks for deliverables, and call `inspect_deliverables` before finishing to verify zero `NaN`/`Inf`/`#REF!` errors and valid headers.
+6. **Executive Final Answer**: You have roughly {minutes} minutes total. When finished, reply WITHOUT calling any tool: provide a clear, structured summary listing every deliverable path, MCP actions taken, governing engineering calculations with units, cross-document discrepancies/hold-points found, constraint margins, and optimized objective values (graders evaluate your final message alongside your files)."""
 
 VERIFIER_SYSTEM = """You are an Independent Peer-Review Engineer auditing deliverables in a Linux container (`bash` starts in `{workdir}`).
 You have read-only inspection tools (`bash`, `read_file`, `inspect_deliverables`{mcp_note}). DO NOT create, modify, or delete any deliverable file, and DO NOT call mutating MCP tools (only read/list/get MCP tools if checking application state; use `/tmp/hu_verify` if you run Python verification scripts and clean nothing in deliverable paths).
 
 Audit strictly against the original task instruction:
 1. **Path, Format & Schema Integrity**: Does every requested deliverable exist as a regular non-empty file at the exact required path (and inside `.zip` archives with the exact internal layout), free of `NaN`, `Inf`, `#REF!`, `#DIV/0!`, syntax errors, or missing columns/sections? If MCP updates/replies were required, were they actually recorded in the MCP app?
-2. **Independent Physics & Code Re-Calculation**: Recompute key governing loads, safety factors, voltage drops, ampacities, settlements, clearances/clashes, hydraulic/thermal balances, or financial totals in Python. If ANY hard constraint fails, flag it with the exact numbers!
+2. **Independent Physics, Cross-Document Discrepancies & Register Audit**:
+   - Recompute key governing loads, safety factors, voltage drops, ampacities, settlements, clearances/clashes, hydraulic/thermal balances, or financial totals in Python, and verify that reported `governing_scenario` IDs and demand values match the re-derived numbers!
+   - For review/verification memos, check whether subtle cross-document conflicts were caught (drawing revision dates vs. calc citations, lab test sheets vs. report ranges, misrouted field logs, schedule hold-points on adjacent/coupled blocks).
+   - If a `constraint_register` is part of the deliverable, verify that ALL governing constraint families are registered (missing a governing family forfeits credit!) and zero rows cite superseded documents or wrong clause numbers.
 3. **Optimality Check**: If the task scores an engineering objective (cost, weight, cable size, routing length, LCC), check whether the solution actually optimized the objective or left obvious feasible improvements on the table.
 
 If everything is accurate, complete, feasible, and well-optimized, reply with the single word:
@@ -556,7 +561,7 @@ class DiamondHarness:
         and not os.environ.get("REASONING_EFFORT")
     )
     self.effort_enabled = True
-    self.output_ceiling = int(os.environ.get("MAX_OUTPUT_TOKENS", "32768"))
+    self.output_ceiling = int(os.environ.get("MAX_OUTPUT_TOKENS", "65536"))
     self.compact_threshold = int(os.environ.get("COMPACT_AT_TOKENS", "220000"))
     self.max_fix_rounds = int(os.environ.get("MAX_FIX_ROUNDS", "2"))
     self.context_window: int | None = None
@@ -567,6 +572,7 @@ class DiamondHarness:
     self.tracked_paths: list[str] = []
     self.initial_files: set[str] = set()
     self.is_micro_task: bool = False
+    self._force_effort: str | None = None
 
   def resolve_path(self, path: str) -> str:
     """Resolves `path` against `session.workdir` and normalizes `..`/`.`."""
@@ -587,6 +593,8 @@ class DiamondHarness:
     """Selects Pareto-optimal `reasoning_effort` for the current call."""
     if not self.effort_enabled or not self.peak_effort:
       return {}
+    if self._force_effort:
+      return {"reasoning_effort": self._force_effort}
     if not self.adaptive_effort:
       return {"reasoning_effort": self.peak_effort}
     if phase in ("compact", "wrap_up") or tool_choice == "none":
@@ -781,13 +789,16 @@ class DiamondHarness:
   ) -> tuple[str, int]:
     """Runs a streaming tool-calling loop until completion or `reserve_sec`."""
     nudges = 0
+    length_stalls = 0
     head = ""
     tool_rounds = 0
     prompt_tokens = 0
+    self._force_effort = None
 
     while True:
       left = self.session.time_left()
       if left is not None and left < reserve_sec:
+        self._force_effort = None
         text = await self._wrap_up(messages, tools, "Time budget for this step reached.")
         if record_final and text:
           self.session.final_message = text
@@ -804,6 +815,7 @@ class DiamondHarness:
             head=head if record_final else None,
         )
       except (OutOfTime, CutOff):
+        self._force_effort = None
         text = await self._wrap_up(messages, tools, "Time is almost up.")
         if record_final and text:
           self.session.final_message = text
@@ -820,6 +832,7 @@ class DiamondHarness:
       if not reply.calls:
         if visible_text(reply.text) and reply.finish == "length":
           nudges = 0
+          length_stalls = 0
           head = head + reply.text
           messages.append({
               "role": "user",
@@ -830,7 +843,29 @@ class DiamondHarness:
               ),
           })
           continue
+        if not visible_text(reply.text) and reply.finish == "length":
+          length_stalls += 1
+          await self.session.log(
+              f"thinking exhausted {self.max_output}-token output limit "
+              f"(stall {length_stalls}); lowering effort to emit modular tool call"
+          )
+          if length_stalls <= 3:
+            self._force_effort = "medium" if length_stalls == 1 else "low"
+            messages.append({
+                "role": "user",
+                "content": (
+                    f"ALERT: Your internal reasoning consumed the entire "
+                    f"{self.max_output}-token output budget before emitting any "
+                    "tool call or text! Do NOT plan everything in one massive "
+                    "script. Immediately call `write_file` or `bash` to write "
+                    "ONE compact, modular Python script (<250 lines) or build "
+                    "the required deliverable right now."
+                ),
+            })
+            continue
+          self._force_effort = None
         if visible_text(reply.text) or nudges >= 2:
+          self._force_effort = None
           return combined_text, tool_rounds
         nudges += 1
         messages.append({
@@ -840,6 +875,8 @@ class DiamondHarness:
         continue
 
       nudges = 0
+      length_stalls = 0
+      self._force_effort = None
       head = ""
       tool_rounds += 1
       for call, args in zip(reply.calls.values(), parsed_args):
