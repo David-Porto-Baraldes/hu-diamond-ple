@@ -1,0 +1,290 @@
+From MAILER-DAEMON Sat Dec  5 21:58:07 2026
+From: der.program@alleniom.com
+To: peter.ashford@northlinerenewables.com
+Subject: Pre-Application Response =?utf-8?b?4oCU?= Feeder ALN-108 Capacity Confirmation (Elderpine Solar I, 3 MW)
+Date: Sat, 05 Dec 2026 21:58:07 +0000
+Message-ID: <179650788736.1313.3178992589545735918@alleniom.com>
+X-Thread-ID: <179650788736.1313.3178992589545735918@alleniom.com>
+X-Body-Format: plain
+Cc: june.halloway@alleniom.com, meera.vellanki@alleniom.com
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+July 14, 2025
+
+Mr. Peter Ashford
+Director of Project Development
+Northline Renewables LLC
+1840 Ferngate Parkway, Suite 210
+Halston, Alleron 02HA
+Email: peter.ashford@northlinerenewables.com
+
+RE: Written Response to Pre-Application Request (Dated 07/02/2025) =E2=80=94 =
+Feeder ALN-108 Capacity Confirmation (Elderpine Solar I, 3 MW AC Pure Generat=
+ion)
+Alleniom Utilities Reference: DER-CORR-2025-0714-ALN108
+
+Dear Mr. Ashford:
+
+Thank you for Northline Renewables LLC's pre-application request dated July 2=
+, 2025, requesting written confirmation of available feeder capacity for your=
+ proposed 3.0 MW AC (approximately 3.9 MW DC) front-of-the-meter, export-only=
+ photovoltaic project ("Elderpine Solar I") on Feeder ALN-108 in the Elderpin=
+e substation service area (13.2 kV distribution segment).
+
+The Alleniom Utilities DER Program Office has reviewed your request against o=
+ur published Feeder Hosting Capacity Map (HCM-2024-Q2, published 05/15/2024),=
+ Distribution Planning's post-publication interim update (PLN-ALN-108-2024-10=
+, dated 10/15/2024), and the active Interconnection Queue (ICQ) as of July 14=
+, 2025. Our formal written response to each of your three enumerated requests=
+ is set out below.
+
+1. FEEDER ALN-108 AVAILABLE CAPACITY CONFIRMATION (CANNOT CONFIRM 3.0 MW)
+
+The DER Program Office CANNOT CONFIRM 3.0 MW of available capacity on Feeder =
+ALN-108.
+
+While the published Feeder Hosting Capacity Map (HCM-2024-Q2, published 05/15=
+/2024, reflecting the 04/2024 feeder planning study) lists 3.0 MW of publishe=
+d available capacity for Feeder ALN-108 (Pure Generation, 13.2 kV), the map's=
+ Applicability provisions explicitly note that published figures do not refle=
+ct interconnection queue activity recorded after the 05/15/2024 publication d=
+ate and that pre-application capacity responses are prepared against the publ=
+ished baseline as adjusted for post-publication queue additions.
+
+Since publication of HCM-2024-Q2 on 05/15/2024, two active interconnection ap=
+plications totaling 2.2 MW AC have been queued on Feeder ALN-108:
+  - 1.2 MW AC pure-generation project queued 09/18/2024 (currently in System =
+Impact Study =E2=80=94 previously reflected in Distribution Planning's 10/15/=
+2024 interim working figure of 1.8 MW); and
+  - 1.0 MW AC project queued 02/06/2025 (currently in Technical Screening =E2=
+=80=94 post-dating the 10/15/2024 interim update).
+
+Netting these post-publication active queue additions against the 05/15/2024 =
+published baseline yields a current working interim available capacity on Fee=
+der ALN-108 as of July 14, 2025 of:
+
+    3.0 MW (published 05/15/2024) - 1.2 MW (queued 09/18/2024) - 1.0 MW (queu=
+ed 02/06/2025) =3D 0.8 MW (800 kW)
+
+Important Qualifications and Non-Binding Status:
+  - Working Interim Reference Only: The 0.8 MW (800 kW) figure is a non-bindi=
+ng straight-line working estimate as of 07/14/2025. It does not substitute fo=
+r a formal feeder-level planning study or System Impact Study (SIS). Distribu=
+tion Planning has been requested to perform a priority feeder-level planning =
+re-study of Feeder ALN-108 (including verification of base-case load recordin=
+gs, pre-publication queued generation, and updated thermal, voltage, short-ci=
+rcuit, and protection screens) and to republish the Hosting Capacity Map.
+  - No Queue Position or Capacity Reservation: Pursuant to Alleniom Utilities=
+ Electric Tariff Vol. III, =C2=A712.3 and =C2=A712.7, a pre-application reque=
+st does not establish a queue position and does not reserve feeder capacity. =
+Applications are processed strictly in queue order upon receipt of a complete=
+ formal interconnection application. The 0.8 MW working figure remains subjec=
+t to change based on ahead-of-queue study outcomes, potential withdrawals or =
+scope changes of pending applications, any intervening formal filings on ALN-=
+108, and the refreshed feeder planning study.
+
+2. KNOWN CONDITIONS, RESTRICTIONS, UPGRADE INDICATIONS, AND PROJECT OPTIONS
+
+Capacity Shortfall and Upgrade Indications at 3.0 MW on Feeder ALN-108:
+  - Your proposed 3.0 MW AC nameplate exceeds Feeder ALN-108's current 0.8 MW=
+ working interim headroom by 2.2 MW (cumulative post-publication demand on AL=
+N-108 would reach 5.2 MW, or 173.3% of the 05/15/2024 published baseline).
+  - Under Tariff =C2=A712.2(b) and DIS-01 Rev 4 =C2=A73 (Table 3-1), a 3.0 MW=
+ facility is classified as Medium-Scale DER (1 MW - 5 MW, Category 3), which =
+requires initial technical screening followed by a full System Impact Study (=
+SIS). Filing at 3.0 MW on Feeder ALN-108 carries a high likelihood of requiri=
+ng distribution system upgrades (such as feeder reconductoring, voltage regul=
+ation, protection modifications, or substation reverse-power upgrades) at app=
+licant expense, as well as extended study and construction timelines.
+
+Applicable Technical, Protection, Telemetry, and Schedule Requirements:
+  - Protective Equipment (DIS-01 Rev 4 =C2=A75 Table 5-1 & DPS-07 Rev 2): A 1=
+ MW - 5 MW Category 3 export facility requires a customer-owned lockable visi=
+ble-break DER-side disconnect, a dedicated protection relay scheme (with tran=
+sfer trip if required by protection engineering), bidirectional revenue meter=
+ing, and a utility-owned Point of Interconnection (POI) recloser. (If re-scop=
+ed to 500 kW - 1 MW Category 2, site-specific POI protection requirements are=
+ confirmed via Engineering Referral Procedure ERP-9 =C2=A73 / Form ER-11.) Al=
+l inverters and protective/control equipment must conform to IEEE 1547-2018 a=
+nd appear on Alleniom's active Certified Equipment List (CEL-2025-Q2, UL 1741=
+-SB / UL 3141).
+  - Controlled Operating Limits (DIS-01 Rev 4 =C2=A73.6): If Northline consid=
+ers limiting export below aggregate AC inverter nameplate, a controlled opera=
+ting limit is recognized ONLY upon submission of BOTH (a) a valid UL 1741 / U=
+L 3141 Power Control System (PCS) certification for the specific site equipme=
+nt and setpoint range, and (b) an approved Control Narrative. On pure-generat=
+ion sites with a utility POI recloser, the recognized limit is also enforced =
+via SCADA telemetry monitoring and the POI recloser's ANSI 32 directional-pow=
+er element set to trip on violation.
+  - Telemetry & No-Telemetry / No-PTO Rule (TCS-02 =C2=A73-=C2=A76 & DIS-01 =
+=C2=A76): Every DER >=3D500 kW requires a utility-owned Remote Terminal Unit =
+(RTU =E2=80=94 approved models YOT-8963, YOT-8856, or YOT-7963) communicating=
+ live DNP3 SCADA telemetry to Alleniom's System Operations Center (SOC) over =
+utility-provisioned transport (utility fiber, licensed private wireless, or u=
+tility-provisioned cellular), with customer-provided enclosure, mounting, con=
+duit, and >=3D4-hour UPS-backed station AC service. Pursuant to TCS-02 =C2=A7=
+5, live, commissioned SCADA telemetry verified by the SOC Shift Supervisor is=
+ an absolute prerequisite to Permission to Operate (PTO).
+  - Utility Equipment Lead Times & Target In-Service Date (Q4 2026): Please n=
+ote that current approved suppliers for utility-owned RTUs and POI reclosers =
+quote approximately 8-month lead times from purchase order acknowledgement, a=
+nd constrained utility equipment is allocated under Alleniom Operating Guidel=
+ine OG-17 (criticality-based prioritization, distinct from Tariff =C2=A712.7 =
+application queue order). Combined with SIS and potential feeder upgrade time=
+lines, a Q4 2026 in-service target for a 3.0 MW interconnection on ALN-108 fa=
+ces substantial schedule risk.
+  - Finality of Executed ISA Parameters (Tariff =C2=A712.6 & DIS-01 Rev 4 =C2=
+=A77): Once an Interconnection Service Agreement (ISA) is executed, nameplate=
+ capacity and POI are material terms that cannot be modified by amendment; po=
+st-execution changes require withdrawal, ISA termination, and re-application =
+with a new queue position (no queue-date inheritance per POL-QM-05). We there=
+fore strongly encourage finalizing sizing and feeder selection prior to forma=
+l filing.
+
+Strategic Paths Forward for Northline Renewables:
+  - Option A =E2=80=94 Re-Scope Capacity on Feeder ALN-108 to <=3D0.8 MW AC (=
+800 kW) or Await Refreshed Feeder Study: Sizing at or below 800 kW AC fits wi=
+thin the current working interim headroom and reclassifies the project as Com=
+mercial Small-Scale DER (500 kW - 1 MW, Category 2; initial screening plus Su=
+pplemental Review under SRP-3 Rev 3 using daytime 10:00-16:00 AMI minimum loa=
+d if needed), though still subject to formal screening, queue order, and the =
+refreshed feeder study.
+  - Option B =E2=80=94 File Formal Application for 3.0 MW on Feeder ALN-108: =
+Northline may submit a complete formal application at 3.0 MW to establish a q=
+ueue position under Tariff =C2=A712.3 and proceed into a full System Impact S=
+tudy to determine exact upgrade scope, cost responsibility, and schedule, sub=
+ject to ahead-of-queue projects.
+  - Option C =E2=80=94 Evaluate Alternative Elderpine Substation Feeders (ALN=
+-097 and ALN-103): Per HCM-2024-Q2 (05/15/2024, last studied 04/2024) and ver=
+ified against the 07/14/2025 Active Queue Report, two sibling 13.2 kV Pure Ge=
+neration feeders served by the same Elderpine substation currently have ZERO =
+active-queue applications:
+      * Feeder ALN-097 (Elderpine, 13.2 kV, Pure Generation): 6.1 MW publishe=
+d available capacity; 0 active queue entries as of 07/14/2025.
+      * Feeder ALN-103 (Elderpine, 13.2 kV, Pure Generation): 5.5 MW publishe=
+d available capacity; 0 active queue entries as of 07/14/2025.
+    If parcel geometry and line-extension feasibility permit interconnection =
+to ALN-097 or ALN-103, either feeder may provide a substantially cleaner path=
+ for a 3.0 MW pure-generation facility, subject to Distribution Planning conf=
+irmation, refreshed hosting-capacity review, and formal SIS.
+
+3. SCHEDULING OF PRE-APPLICATION DIALOGUE MEETING
+
+The DER Program Office and Distribution Planning welcome the opportunity to m=
+eet with Northline Renewables LLC for a pre-application dialogue at your earl=
+iest convenience. Suggested agenda topics include: (i) the Feeder ALN-108 wor=
+king interim capacity and priority re-study timeline, (ii) potential siting a=
+nd technical feasibility of alternative Elderpine feeders ALN-097 and ALN-103=
+, (iii) sizing and controlled-capacity options under DIS-01 Rev 4 =C2=A73.6, =
+and (iv) formal application intake, study scope, and equipment lead-time plan=
+ning.
+
+Please reply to der.program@alleniom.com or contact Distribution Planning dir=
+ectly (June Halloway, Distribution Planning Engineer, june.halloway@alleniom.=
+com, (612) 555-0105) with two or three preferred dates and times over the nex=
+t two weeks so we can schedule the meeting promptly.
+
+Sincerely,
+
+Alleniom Utilities =E2=80=94 DER Program Office
+4200 Veldmere Boulevard, Halston, Alleron 01HA
+Main: (612) 555-0100 | Email: der.program@alleniom.com
+
+cc: June Halloway, Distribution Planning Engineer (june.halloway@alleniom.com)
+    Meera Vellanki, Manager, Interconnection Studies (meera.vellanki@alleniom=
+.com)
+
+From MAILER-DAEMON Sat Dec  5 21:58:54 2026
+From: der.program@alleniom.com
+To: june.halloway@alleniom.com
+Subject: Priority Hosting Capacity Refresh Request =?utf-8?q?=E2=80=94_Feeder_ALN-108_=26_Overdue_HCM-2024-Q2_Republication_=28RA-2025-07-01_=C2=A73=2E7=29?=
+Date: Sat, 05 Dec 2026 21:58:54 +0000
+Message-ID: <179650793418.1313.7638405419381002901@alleniom.com>
+X-Thread-ID: <179650793418.1313.7638405419381002901@alleniom.com>
+X-Body-Format: plain
+Cc: harriet.ngoyi@alleniom.com, meera.vellanki@alleniom.com, ivo.grantham@alleniom.com
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+June,
+
+Pursuant to Regulatory Affairs Tasking Memo RA-2025-07-01 =C2=A73.7 (Hosting-=
+capacity corrections) and the DER Program Office's 07/14/2025 written respons=
+e to Northline Renewables LLC's 07/02/2025 pre-application request on Feeder =
+ALN-108 (OpenProject WP #44 =E2=80=94 now closed; follow-up logged as WP #47 =
+and WP #48), the DER Program Office formally requests the following Distribut=
+ion Planning actions ahead of the 08/15/2025 Alleron Municipal League respons=
+e and 08/22/2025 APUC Information Request (ERD-IR-2025-07-014, Docket APUC-20=
+25-ER-014) deadline:
+
+1. IMMEDIATE SUPERSESSION / REISSUANCE OF PLN-ALN-108-2024-10:
+   Distribution Planning's 10/15/2024 interim update (PLN-ALN-108-2024-10, 1.=
+8 MW) no longer reflects the active queue on Feeder ALN-108. Per ICQ Active Q=
+ueue Report as of 07/14/2025, a second post-publication application =E2=80=94=
+ PXA-2025-0044 (Cindermere Renewables LLC, Cindermere Feeder Site A, 1.0 MW, =
+queued 02/06/2025, technical screening) =E2=80=94 has been added alongside PX=
+A-2024-0231 (Grantwyck Solar LLC, 1.2 MW, queued 09/18/2024, system impact st=
+udy). Consistent with PLN-ALN-108-2024-10 =C2=A75, please reissue/supersede t=
+hat memorandum to record the updated working interim available capacity of 0.=
+8 MW (800 kW) [3.0 MW - 1.2 MW - 1.0 MW =3D 0.8 MW].
+
+2. PRIORITY FEEDER-LEVEL PLANNING RE-STUDY FOR FEEDER ALN-108:
+   Feeder ALN-108 qualifies for priority re-study under all three published H=
+CM-2024-Q2 Refresh Prioritization Criteria:
+   - Application date: Post-publication active queue entries dated 09/18/2024=
+ (PXA-2024-0231) and 02/06/2025 (PXA-2025-0044), plus active pre-application =
+request dated 07/02/2025.
+   - Capacity requested relative to published available: 2.2 MW of active pos=
+t-publication queue entries (73.3% of the 3.0 MW published headroom), rising =
+to 5.2 MW (173.3%) including Northline's 3.0 MW request.
+   - DER category weighting: Pure Generation (highest headroom weighting unde=
+r HCM-2024-Q2).
+   - Base-case verification audit flag: Please confirm in the refreshed 13.2 =
+kV feeder model that both pre-publication active projects on ALN-108 =E2=80=
+=94 PXA-2023-0894 (Ravenford Data Services, 1.1 MW, queued 11/20/2023, ISA ex=
+ecuted) and especially PXA-2024-0091 (Fenwyn Industries Corp, 690 kW, queued =
+04/03/2024, construction =E2=80=94 queued the same month as the 04/2024 plann=
+ing study) =E2=80=94 are fully accounted for in the updated base case.
+
+3. OVERDUE SYSTEM-WIDE HOSTING CAPACITY MAP REPUBLICATION (HCM-2024-Q2):
+   HCM-2024-Q2 (published 05/15/2024) has not been republished for 14 months =
+(four missed quarterly refreshes: Q3 2024, Q4 2024, Q1 2025, Q2 2025). Our po=
+rtfolio cross-check against the 07/14/2025 Active Queue Report shows five of =
+the 34 published feeders have material post-publication queue growth:
+   - ALN-014 (Ashborne, Net Metering, pub 4.6 MW): 5.39 MW post-pub (117.2%),=
+ net -0.79 MW
+   - ALN-205 (Larkspur Ridge, Net Metering, pub 3.7 MW): 4.05 MW post-pub (10=
+9.5%), net -0.35 MW
+   - ALN-042 (Brackenmoor, Pure Generation, pub 2.7 MW): 2.20 MW post-pub (81=
+.5%), net 0.50 MW
+   - ALN-108 (Elderpine, Pure Generation, pub 3.0 MW): 2.20 MW post-pub (73.3=
+%), net 0.80 MW
+   - ALN-198 (Kettlebrook, Mixed, pub 2.8 MW): 1.89 MW post-pub (67.5%), net =
+0.91 MW
+   Because APUC Information Request ERD-IR-2025-07-014 Item 2 (due 08/22/2025=
+) specifically requires Alleniom to address "the sufficiency of hosting-capac=
+ity information made available to prospective applicants," please provide Har=
+riet Ngoyi and the DER Program Office with a firm republication schedule for =
+the overdue quarterly map refresh.
+
+4. CROSS-GROUP RECONCILIATION & PRE-APPLICATION DIALOGUE:
+   - Ivo: Please reconcile why PXA-2024-0231 (Grantwyck Solar LLC, 1.2 MW, Fe=
+eder ALN-108, ICQ status "system impact study") does not currently appear in =
+DPG-SIS-BL-2025-07 (SIS_Backlog_Status_2025-07.xlsx).
+   - June & Meera: Please coordinate on WP #48 to schedule the pre-applicatio=
+n dialogue meeting with Peter Ashford (Northline Renewables LLC), including d=
+iscussion of alternative Elderpine feeders ALN-097 (6.1 MW published, 0 queue=
+d) and ALN-103 (5.5 MW published, 0 queued).
+
+The full written response and internal determination memorandum have been fil=
+ed in Nextcloud at /DER_Program/Correspondence/ALN-108_PreApplication_Respons=
+e.docx.
+
+Best regards,
+DER Program Office
+Alleniom Utilities
+der.program@alleniom.com
+
