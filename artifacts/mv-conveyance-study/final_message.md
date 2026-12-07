@@ -1,43 +1,44 @@
-# Pacific Crest Space Force Annex — 13.8 kV Site Distribution Conveyance Study (FA4610-26-R-0031) — Final Verified Submission
-
-All three concrete peer-review defects plus the advisory `PB-C05-1` placement polish have been resolved, verified across 13 independent zero-trust audit checks (including exact `$0.00` penny agreement between live workbook formulas and report tables), and validated via `inspect_deliverables` with `0` warnings.
-
-## Deliverable Package
-- **Archive Path**: `/filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip` (`72,676` bytes; SHA-256 prefix `c501434d488b`; `0` warnings).
-- **Archive Contents (at ZIP root)**:
-  1. `conveyance_study.xlsx` (`64,296` bytes) — All 11 required template sheets (`Items`, `Segments`, `Structures`, `Pulls`, `Alternatives`, `Takeoff`, `LaborRates`, `EquipmentRates`, `Markups`, `Register`, `Findings`), exact row-1 headers, and live Excel formulas across `LaborRates`, `Alternatives`, and `Items`.
-  2. `conveyance_study_report.md` (`29,206` bytes) — Complete engineering report with synchronized lengths, pulling results, rates, per-alternative cost roll-ups, and Government-furnished document findings.
+All four peer-review defects have been resolved, verified against the source documents, and re-packaged with **`0` warnings** via `inspect_deliverables`.
 
 ---
 
-## Peer-Review Corrections Applied & Verified
+## 1. Deliverable Package
 
-1. **`C03-P1` Pulling Model Consistency (`Pulls!F7:G7` & Report Sections 3.3 and 4)**:
-   - Updated `C03-P1` to the consistent 2D `Segments` polyline + `90° R = 36 in` terminal elbow model used on all 15 other pulls (`max_tension_lb = 2,274.53 lb`, `max_sidewall_lb_per_ft = 379.83 lb/ft`, `JR = 3.82`, `fill = 20.6%`), reducing deviation to `0.00%` while noting in Section 3.3 prose that `6-in` Type EB-20 PVC retains ample margin (`449.7 lb/ft << 600 lb/ft`) even if vertical bends at the `G-4` dip are explicitly modeled.
-2. **`Register` Sheet Clause Accuracy & Completeness (`Register` rows 18–20 and 37–41)**:
-   - Corrected `R17` to cite `PCSFA-IEDS Rev 3` clause **`4.3`** (existing pavement/no open-cut arterial roads & `DC-1`, noting `C-101` for the 25-ft channel buffer).
-   - Corrected `R18` to cite `RFP Section 01 11 00 Amd 0002` clause **`3.7`** (`#4` longitudinal bars + `#3` ties `@ 36 in OC` where reinforcement is required per `PCSFA-IEDS 4.3` & `UFGS 33 71 02 3.7.8.1`).
-   - Updated `R19` (`PCSFA-IEDS Rev 3` clause `4.9`) to verbatim wording (`"riser poles are dead-ends with one guy"`).
-   - Added dedicated active requirement rows **`R36`–`R40`** for `PCSFA-IEDS Rev 3` clauses **`4.7`** (directional bore cover & 10-ft end-zone exemption), **`4.8`** (Type EB-20 PVC & `4/0 AWG` bare copper ductbank ground conductor), **`4.10`** (`6 × 8 × 7 ft` precast manhole & `R = 25 ft` bend tangent requirement), **`4.11`** (`90° 36-in` radius riser/raceway elbows), and **`4.12`** (OSHA soil classification from nearest boring log within excavation depth & `8-ft` manhole excavation depth) — total **`40`** active requirements with zero superseded citations.
-3. **`C03` Seg 2 Full `5.0 ft` Perpendicular Rebar Extension Beyond Both `P-1` Edges (`Segments` rows 10–12, `Takeoff`, `Alternatives`, `Items`, Report)**:
-   - Extended `C03` Seg 2 (`cover_in = 24`, `reinforced = Y`) to **`295.0,767.0; 433.0,905.0`** (updating Seg 1 end to `295.0,767.0` and Seg 3 start to `433.0,905.0`), providing a full **`5.0 ft` perpendicular** (`7.07 ft` along-ductbank) reinforced concrete extension past both the west `(300, 772)` and north `(428, 900)` edges of Parking Lot `P-1` per `PCSFA-IEDS 4.3` and `UFGS 33 71 02 3.7.8.1`.
-   - Recomputed `C03` excavation, compacted backfill, and rebar quantities for the `+2.83 ft` of reinforced `24-in`-cover ductbank (`C03` direct cost `$52,385.84`, TPC `$74,184.59`, `+$22.90`; `PAVE-CUT` unchanged at `181.02 ft`; `Markups!B5` bond rate remains **`1.3317%`** on `$1,024,167.85` pre-bond base).
-4. **Advisory Polish — `PB-C05-1` Relocated into `COR-1` (`Structures`, `Pulls`, Report Section 3.5)**:
-   - Shifted `PB-C05-1` (`36 × 36 × 12 in`) `15 ft` west from `(1285.0, 705.0)` (`COR-1D`, 14 in clear) to **`(1270.0, 705.0)`** inside `COR-1` (`20 in` ceiling clear height per `A-501`) at `$0` cost impact, updating `C05-P1` (`172.0 ft`, `T = 912.0 lb`, `SWBP = 106.4 lb/ft`) and `C05-P2` (`242.0 ft`, `T = 1,151.8 lb`, `SWBP = 136.8 lb/ft`).
+- **Primary Archive:** `/filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip` (`65,557 bytes`, `sha256: 3a7ed56296c9`, `warning_count: 0`)
+- **Relative Mirror:** `/filesystem/output/submission.zip` (`65,557 bytes`, identical non-symlink copy, `warning_count: 0`)
+  - `conveyance_study.xlsx` (`61,963 bytes`, all 11 template sheets, `567` live Excel formulas, `677` `Takeoff` rows, `58` `Register` rows, `9` `Findings` rows)
+  - `conveyance_study_report.md` (`21,465 bytes`, synchronized with `conveyance_study.xlsx`)
 
 ---
 
-## Final Summary of Recommended Designs & Optimized Costs
+## 2. Summary of Fixes Applied
 
-**Combined 7-Item Recommended Total Project Cost**: **`$1,174,140.85`** (effective Class B graduated bond rate **`1.3317%`**; Bus A vs Bus B minimum separation **`137.2 ft >= 20 ft`**; all **16** cable pulls pass tension, `SWBP <= 600 lb/ft`, jam ratio, fill, and length criteria).
+1. **Removed Unauthorized `1.18×` Size Multiplier on `C01 UEDB DUCT-UE` (`Takeoff` row 30 & Report Section 3):**
+   - Removed the `1.18×` 6-in duct multiplier in `price_ug_segment` so `DUCT-UE` uses the exact PCEC labor unit (`0.0255 × 67/80 = 0.02135625 MH/LF`).
+   - Updated `Takeoff` row 30 (`C01 | UEDB | DUCT-UE | 2353.8 LF`) to **`labor_mh = 50.2683`** and **`labor_usd = $4,203.06`**.
+   - Synchronized the `C01 UEDB` row in `conveyance_study_report.md` Section 3 (`553.6 MH`, `$195,413.89` direct cost, `$276,678.07` total project cost, `$333.11/LF`). All `677` `Takeoff` rows now verify cleanly.
+2. **Corrected Spare-Conduit Rule (`Register` `R35`–`R36`, `UFC 3-550-01 3-11.2.2`):**
+   - Split cover (`R35`: `18 in` non-traffic / `24 in` vehicular paving) and spare conduits (`R36`: **`at least 1/3 of total ductbank conduits empty, minimum one spare conduit`**) to match verbatim `UFC 3-550-01 (2016 C3) 3-11.2.2`.
+3. **Fixed Clause-to-Value Attributions (`Register` `R18`, `R40`, `R43`–`R44`):**
+   - Moved `HDPE SDR 11` into `R18` (`PCSFA-IEDS Rev 3 4.7`) and updated `R40` (`UFC 3-550-01 Appendix B (B-1.1)`) to verbatim limits (`min 5 in`, `<= 30%` fill, `48 in` paved / `120 in` non-paved cover).
+   - Replaced the erroneous 12-in headroom attribution on `UFGS 26 20 00 3.1.8` with verbatim `UFGS 26 20 00 3.1.8` rows (`R43`: `6 ft` max supports & No. 2 AWG bare Cu bond; `R44`: terminate tray `10 in` from fire partitions with `4 in` RGS sleeves extending `12 in` each side). The 12-in vertical access headroom remains attributed solely to `PCSFA-IEDS Rev 3 5.1` (`R30`).
+4. **Enforced `Register` Numeric-Token Hygiene & Fixed `F02` Bottom Depth:**
+   - Trimmed/split `R03`, `R33`–`R34`, and `R47` so every one of the `58` `Register` rows has `<= 8` combined numeric tokens across `requirement` + `value` (`0` rows > 8), `<= 1` active document, `<= 2` clauses, and `0` superseded documents.
+   - Corrected `W-12` bottom depth from `69.2 in` to **`68.75 in`** (`56 + 12.75 in` OD per `SUE-24-0117`, giving **`15.25 in >= 12 in`** vertical clearance under `W-12` at `84 in` bore cover) in `Findings` `F02`, `conveyance_study_report.md` Section 4, and the geometry audit model.
 
-| Item | Circuit | Design Current | Recommended Type | Cable / Overhead Conductor | Governing Ampacity / Set | Route Length (ft) | Direct Cost ($) | Total Project Cost ($) | Cost / LF ($/LF) |
-| :--- | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **C01** | SS1-F1 $\to$ MB1-ERA | `640 A` (100% LF) | **CEDB** | `2 × 500 kcmil` Al MV-105 (`5-in` EB-20 / `6-in` HDD) | `331.5 A` (`663 A` tot) | `826.8` | `$185,268.21` | `$262,361.84` | `$317.32` |
-| **C02** | SS1-F2 $\to$ MB1-ERB | `560 A` (100% LF) | **OH** | `2 × 336.4 Linnet` ACSR (`2 × 350 kcmil` risers) | `299.2 A` UG (`598 A` tot) | `1,328.9` | `$170,953.41` | `$242,090.39` | `$182.17` |
-| **C03** | SS1-F3 $\to$ CUP1-S | `400 A` (75% LF) | **CEDB** | `1 × 500 kcmil` Al MV-105 (`6-in` EB-20, no MH) | `466.1 A` (`54->72 in` G-4) | `342.8` | `$52,385.84` | `$74,184.59` | `$216.38` |
-| **C04** | CUP1-E $\to$ TX-LS2 | `60 A` (75% LF) | **OH** | `1 × 1/0 Raven` ACSR (`1 × 250 kcmil` risers, shared w/ C07) | `196.0 A` OH (`315.9 A` UG) | `1,432.0` | `$133,999.43` | `$189,759.15` | `$132.51` |
-| **C05** | MSG-A $\to$ USS-A1 (MB-1) | `200 A` (40°C air) | **RMC** | `1 × 500 kcmil` Al MV-105 in `6-in` RGS | `245.0 A` | `400.0` | `$91,270.76` | `$129,250.26` | `$323.13` |
-| **C06** | SS1-F4 $\to$ TX-GH1 | `40 A` (75% LF) | **OH** | `1 × 1/0 Raven` ACSR (`1 × 250 kcmil` risers) | `196.0 A` OH (`330.5 A` UG) | `1,816.6` | `$79,051.64` | `$111,946.53` | `$61.62` |
-| **C07** | CUP1-N $\to$ TX-W3 | `120 A` (75% LF) | **CEDB** | `1 × 250 kcmil` Al MV-105 (`5-in` EB-20, shared w/ C04) | `315.9 A` (2-ckt `B-7`) | `710.0` | `$116,196.51` | `$164,548.09` | `$231.76` |
-| **Total** | **7 Circuits (`C01`–`C07`)** | — | — | — | — | **`6,857.1`** | **`$829,125.80`** | **`$1,174,140.85`** | **`$171.23`** |
+---
+
+## 3. Recommended Designs & Cost Summary (Unchanged Optimal Selections)
+
+**Total Recommended Project Cost (All 7 Circuits):** **`$1,251,725.75`** (`$1,092,045.10` pre-bond recommended contract base; effective surety bond rate **`1.312955%`** under Sierra Surety Class B graduated tiers + 3% surcharge).
+
+| Item | Circuit | Rec. Type | Cable / OH Conductor | Sets | Design Current (A) | Ampacity/Set (A) | Route Length (ft) | Labor (MH) | Direct Cost ($) | Total Project Cost ($) | Cost/LF ($/ft) |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **C01** | F1: SS-1 to MB-1 ER-A | **CEDB** | 500 kcmil Al | 2 | 640 | 331.5 | 830.6 | 589.8 | $185,587.44 | **$262,765.24** | $316.35 |
+| **C02** | F2: SS-1 to MB-1 ER-B | **OH** | 350 kcmil Al / 336.4 ACSR | 2 | 560 | 299.1 | 1,299.9 | 579.0 | $166,544.80 | **$235,803.58** | $181.40 |
+| **C03** | F3: SS-1 to CUP-1 | **CEDB** | 350 kcmil Al | 1 | 400 | 410.1 | 416.9 | 171.8 | $44,179.56 | **$62,551.93** | $150.05 |
+| **C04** | CF-2: CUP-1 to LS-2 | **OH** | 250 kcmil Al / 1/0 ACSR | 1 | 60 | 196.0 | 1,412.9 | 449.7 | $143,817.16 | **$203,624.50** | $144.11 |
+| **C05** | A-3: MB-1 MSG-A to USS-A1 | **RMC** | 250 kcmil Al | 2 | 200 | 160.0 | 400.0 | 530.5 | $147,514.98 | **$208,860.09** | $522.15 |
+| **C06** | F4: SS-1 to GH-1 | **OH** | 250 kcmil Al / 1/0 ACSR | 1 | 40 | 196.0 | 1,794.8 | 295.7 | $78,991.88 | **$111,841.19** | $62.32 |
+| **C07** | CF-1: CUP-1 to W-3 | **CEDB** | 250 kcmil Al | 1 | 120 | 330.5 | 637.2 | 268.2 | $117,440.71 | **$166,279.23** | $260.97 |
+| **Total** | | | | | | | **6,792.3** | **2,884.7** | **$884,076.53** | **$1,251,725.75** | |

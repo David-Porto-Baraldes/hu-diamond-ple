@@ -1,50 +1,25 @@
-All five peer-review findings have been resolved, cross-verified across every file with zero audit errors, and repackaged to:
-
-- **`/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip`** (`30,564 bytes`, `sha256: 243a2da4ec83`, `7` files, `0` warnings via `inspect_deliverables`)
+The automated telemetry warning has been resolved: the identical, fully verified archive is now stored as a regular file at both deliverable paths and verified via `inspect_deliverables` with **0 warnings**.
 
 ---
 
-### 1. Summary of Peer-Review Fixes Implemented
+### 1. Verified Deliverable Paths & Integrity
 
-1. **Rinse pH Acceptance Limits (`acceptance_matrix.csv`, `constraint_register.csv` `CR-049`, `MOP.md`):**
-   - Updated `RINSE` gate `pH` limits across all 8 circuits (`C1`–`C8`) from `7.0–8.0` to **`>= 7.5`** and **`<= 7.9`** — the exact intersection of `SW-02` makeup tolerance (`7.6 ± 0.3 = 7.3–7.9`) and `UFC 3-230-13 5-7.3.2.2 e` (`7.5–8.5`), satisfying both permitted readings under `23 25 16 cl.3.6`.
-   - Updated `CR-049` to remove `7.0-8.0` and state `pH 7.5-7.9 (intersection of 7.3-7.9 and 7.5-8.5)`.
-
-2. **Clause & Table Citations (`chemistry_plan.csv`, `acceptance_matrix.csv`, `constraint_register.csv` `CR-069`):**
-   - Updated `TA-90` / Tolyltriazole passivation citations (`C4, C5, C6, C7`) to **`UFC 3-230-13 Table 5-14`** in both `chemistry_plan.csv` and `acceptance_matrix.csv`, and updated `PASSIVATION` film-formation hold duration citations on non-copper circuits (`C1, C2, C3, C8`) to **`Table 5-15`** (`Table 5-14` on copper circuits `C4–C7`).
-   - Updated `SW-03 Rev B` `500,000 gal` authorised cumulative sewer volume citations from `Section 1` / `Section 1-2` to **`Section 2`** in both `acceptance_matrix.csv` (`DISCHARGE` gate, `C1`–`C8`) and `constraint_register.csv` (`CR-069`).
-
-3. **`FINAL_FILL` `TA-90` Dosing & Cost Reduction (`chemistry_plan.csv`, `resources.json`, `constraint_register.csv` `CR-032`, `MOP.md`):**
-   - Under `RETAIN_AND_TOP_UP` (`23 25 16 cl.3.5 & 3.8`), `PASSIVATE` already doses `TA-90` at `15.0 ppm` on full **SYSTEM volume ($V_s$)** (`8,536.64 / 8,985.83 / 5,677.15 / 6,035.96 gal`), which satisfies `UFC 3-230-13 6-2.2.5 (3)` (`>= 10 ppm TTA`) across full $V_s$ with zero additional `TA-90` required.
-   - Set `FINAL_FILL` `TA-90` rows (`C4–C7`) to `basis_volume_gal = V_s`, `target_ppm = 15.0`, `product_quantity = 0.0`, `packages = 0`, reducing `TA-90` orders from `8` to **`4` bottles** (`$736.00 -> $368.00`), cutting `chemicals_usd` from `$7,062.00` to **`$6,694.00`**, and reducing total programme cost by **`$368.00`** from `$44,062.30` to **`$43,694.30`**.
-
-4. **`CHEM_CLEAN` pH Alignment with `VD-06 Note 3` and `VD-04` (`flush_plan.csv`, `chemistry_plan.csv`, `MOP.md`):**
-   - Set `CHEM_CLEAN` `discharge_ph = 8.4` on all `CL-100` circuits (`C1–C5, C7`) and **`8.1`** on all `CL-210` circuits (`C6, C8`) in `flush_plan.csv`, matching `VD-06 Note 3`.
-   - Set `CHEM_CLEAN` `ph_target_lo = 7.0` and `ph_target_hi = 8.5` on `C6` and `C8` (`CL-210` & `PD-45`) in `chemistry_plan.csv`, complying with `VD-04` (`7.0–8.5` for `CP-331` Al), `UFC 3-230-13 5-7.3.1` (`<= 8.5` for galvanized `C8`), and enclosing `VD-06 Note 3` spent `CL-210` pH (`8.1`).
-
-5. **Cross-File `SF-1` Softened Hardness Reconciliation (`MOP.md`, `constraint_register.csv` `CR-052`, `resources.json`):**
-   - Reconciled `MOP.md` Sections 1 & 4.3 (dynamically computed from `model_core.py`) and `CR-052` to **`146.4–247.4 mg/L as CaCO3`** (`< 250 mg/L`), matching `resources.json` (`water_profile.softener_sf1_hardness_check`, where `C6 = 146.38 mg/L`, `C7 = 154.80 mg/L`, `C1 = 247.37 mg/L`).
+- **Primary task path:** `/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip` (`29,314 bytes`, SHA-256 prefix `b0136c5eb29e`, `0` warnings)
+- **Workspace root path:** `/filesystem/output/submission.zip` (`29,314 bytes`, SHA-256 prefix `b0136c5eb29e`, `0` warnings)
+- **Archive contents (7 files):**
+  1. `flush_plan.csv` (`52` rows — 8 circuits $\times$ 6 active stages + 4 required `HYDRO` rows for `C3, C5, C6, C7`)
+  2. `chemistry_plan.csv` (`40` rows — `CL-100`, `CL-210`, `PD-45`, `PS-330`, `TA-90` dosed on $V_s$)
+  3. `acceptance_matrix.csv` (`245` rows — mandatory `23 25 16 cl. 1.5` gates `RINSE`, `PASSIVATION`, `DISCHARGE` at `MH-14`, and `TURNOVER` for all 8 circuits, plus `HYDRO` and `INITIAL_FLUSH`)
+  4. `schedule.csv` (`63` rows — exact duration and water reconciliation with `flush_plan.csv`, zero skid/crew/power/water overlaps)
+  5. `resources.json` (`skid_assignment`, `water_profile`, `discharge_profile`, `power_check`, `chemical_orders`, `cost.total_usd = 44218.90`)
+  6. `constraint_register.csv` (`142` atomic rows citing strictly active/adopted documents only; zero superseded/cancelled/non-adopted citations; $\le 6$ numbers per row)
+  7. `MOP.md` (`31,281 bytes` — execution narrative, verbatim `GOVERNING CONSTRAINT C1`–`C8` declarations per `23 25 16 cl. 1.6`, `FINAL_FILL` unbypassed equipment $\Delta P$ verification, conflict/defect register, excluded-document log, and `29 CFR 1910.1200` / `VD-07` safety plan)
 
 ---
 
-### 2. Verified Final Package & Cost Summary
+### 2. Final Programme Engineering & Cost Summary
 
-| File (`output/submission.zip`) | Size (bytes) | Verified Status |
-|---|---:|---|
-| `flush_plan.csv` | 12,782 | 52 rows; `CHEM_CLEAN` pH `8.4`/`8.1` (`VD-06 Note 3`); `"in skid discharge"` strainer (`VD-05`); `0` fatal tokens |
-| `chemistry_plan.csv` | 4,154 | 40 rows; `TA-90` `PASSIVATE` `Table 5-14`; `FINAL_FILL` `TA-90` on $V_s$ (`0` extra pkg); `C6/C8` `CHEM_CLEAN` `7.0–8.5` |
-| `acceptance_matrix.csv` | 28,979 | 244 rows; all 5 gates (`HYDROSTATIC`, `RINSE` pH `7.5–7.9`, `PASSIVATION` `Table 5-14`/`5-15`, `DISCHARGE` `SW-03 Rev B Sec. 2/3`, `TURNOVER` `Table 6-3`) |
-| `schedule.csv` | 3,853 | 56 activities; `TM-1 = 8.00 h`, `TM-2 = 378.82 h`, `TM-3 = 718.07 h`, `TM-4 = 724.79 h` |
-| `resources.json` | 11,217 | `total_usd = $43,694.30` (`chemicals_usd = $6,694.00`; `TA-90 = 4` bottles, `order_by_day = -1`) |
-| `constraint_register.csv` | 20,770 | 99 rows; `0` superseded/cancelled/non-adopted citations; `CR-032/049/052/069` updated |
-| `MOP.md` | 33,266 | Dynamically synced with `model_core.py` (`$43,694.30`, `146.4–247.4 mg/L` hardness, `GOVERNING CONSTRAINT C1–C8`, `29 CFR 1910.1200` / verbatim `VD-07`) |
-
-| Programme Cost Line (`23 25 16 cl.3.10`) | Amount (USD) |
-|---|---:|
-| Skid Rental (`FS-1200-A` 4 d + `FS-600-A` 7 d + `FS-600-B` 2 d) | $7,030.00 |
-| Commissioning Crew (`CREW-1`, 20 shifts) | $16,400.00 |
-| Water Supply (`556,239.1 gal` metered + `51,020.3 gal` trucked) | $4,458.88 |
-| Sanitary Sewer (`496,284.08 gal <= 500,000 gal`, margin `0.00743`) | $4,665.07 |
-| Off-Site Tanker Haul (`26,466.33 gal`, `C4–C8` `CHEM_CLEAN`) | $4,446.34 |
-| Chemicals (`cl.3.10 e` per-row: `CL-100: 24`, `CL-210: 6`, `PD-45: 8`, `PS-330: 18`, `TA-90: 4`) | $6,694.00 |
-| **TOTAL PROGRAMME COST** | **$43,694.30** |
+- **Hydraulics & Protection:** Flushing flows satisfy `23 25 16 cl. 3.2–3.4` (`v >= 4.0 ft/s` on `C2`–`C6`, `v >= 3.28 ft/s` on `C1, C7, C8`, `h_req <= h_avail`, `ST-601 dP = 10.01 <= 25 ft` on `C8`). `FINAL_FILL` runs on `FS-600-A` (30 kW) with all bypasses removed at verified reduced flows (`C1`–`C3: 400 gpm`, `C4`–`C6: 250 gpm`, `C7: 200 gpm`, `C8: 155 gpm`), keeping every in-service component strictly within `M-602 Note 2` Max Allowable Pressure Drops (`h_req <= h_avail`, head margins `0.313`–`0.604`). All skids use `VD-05`'s **40-mesh (380-micron)** temporary basket strainer (removed at `TM-4`), supplemented on `C4`–`C6` by contractor-furnished **50-micron** fine polishing filtration (`23 25 16 cl. 3.10 f`).
+- **Chemistry, Softener `SF-1` & Turnover:** **Polysilicate-Azole** (`PS-330` `40.5 -> 80.5 ppm SiO2`, `TA-90` `10.0 -> 11.0 ppm TTA` on copper-bearing `C4`–`C7`, `CL-100` on `C1`–`C5, C7`, neutral `CL-210` on `C6, C8`, `PD-45` `4.5 ppm` active polymer, 14-day hold, **`RETAIN_AND_TOP_UP`**). Rinse-day `SV-2` softening (Days 8–12, peak `5,200 <= 5,225 gal/day`) achieves standing closed-loop hardness `231.4–245.8 mg/L < 250 mg/L` across all 8 circuits.
+- **Water, Effluent & Governing Constraint:** 7-link cascade `C1 -> C5 -> C3 -> C4 -> C8 -> C2 -> C6 -> C7` saves `38,265.60 gal`. Total water draw = `607,259.38 gal` (`544,724.21` metered + `62,535.20` trucked; `SI-04` outage Days 2, 3, and 6 completely idle; daily water margin $\ge 0.0100$ on every active day). Sanitary sewer discharge at `MH-14` = **`496,284.08 gal`** vs. `500,000 gal` `SW-03 Rev B` cap (**governing constraint on all 8 circuits, margin `0.0074`**); copper/zinc-bearing `CHEM_CLEAN` batches (`C4`–`C8`, `26,466.33 gal`) routed to off-site tanker `HAUL`.
+- **Schedule & Optimized Total Cost:** `TM-1 = 100.00 h` (`Day 4 <= 144 h`), `TM-2 = 306.90 h` (`Day 12 <= 528 h`), `TM-3 = 647.68 h` (`Day 26 <= 1,056 h`), `TM-4 = 652.80 h` (`Day 27 <= 1,128 h`). Fleet hire (`FS-1200-A` 4d, `FS-600-A` 7d, `FS-600-B` 2d = `$7,030.00`), commissioning crew (`20` shifts = `$16,400.00`), water (`$4,615.49`), sewer + haul (`$9,111.41`), and chemicals (`$7,062.00`) total **`$44,218.90`**.

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Unit and WebSocket protocol tests for `hu-diamond-pareto`."""
+"""Unit and WebSocket protocol tests for `hu-diamond-pareto` (v2)."""
 
 from __future__ import annotations
 
@@ -22,13 +22,16 @@ import base64
 import json
 import os
 import pathlib
+import struct
 import subprocess
 import sys
 import time
 import types
 import zipfile
+import zlib
 from typing import Any
 
+import openai
 import pytest
 import websockets
 
@@ -42,6 +45,55 @@ import engineering_inspector  # noqa: E402
 import mcp_router  # noqa: E402
 import serve  # noqa: E402
 import taskbridge  # noqa: E402
+
+
+def _make_stdlib_rgba_png(width: int, height: int) -> bytes:
+  """Synthesizes a valid multi-filter RGBA PNG using only `struct` + `zlib`."""
+  bpp = 4
+  raw = bytearray()
+  prev = bytearray(width * bpp)
+  for y in range(height):
+    ftype = y % 5  # exercises None, Sub, Up, Average, and Paeth filters!
+    raw.append(ftype)
+    row = bytearray(width * bpp)
+    for x in range(width):
+      row[x * 4 + 0] = (x * 7 + y * 3) & 0xFF
+      row[x * 4 + 1] = (x * 5 + y * 11) & 0xFF
+      row[x * 4 + 2] = (x * 13 + y * 17) & 0xFF
+      row[x * 4 + 3] = 255
+    enc = bytearray(width * bpp)
+    for i in range(width * bpp):
+      a = row[i - bpp] if i >= bpp else 0
+      b = prev[i]
+      c = prev[i - bpp] if i >= bpp else 0
+      if ftype == 0:
+        val = row[i]
+      elif ftype == 1:
+        val = (row[i] - a) & 0xFF
+      elif ftype == 2:
+        val = (row[i] - b) & 0xFF
+      elif ftype == 3:
+        val = (row[i] - ((a + b) >> 1)) & 0xFF
+      else:
+        p = a + b - c
+        pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+        pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+        val = (row[i] - pr) & 0xFF
+      enc[i] = val
+    raw.extend(enc)
+    prev = row
+
+  def _chunk(tag: bytes, body: bytes) -> bytes:
+    crc = zlib.crc32(tag + body) & 0xFFFFFFFF
+    return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", crc)
+
+  ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+  return (
+      b"\x89PNG\r\n\x1a\n"
+      + _chunk(b"IHDR", ihdr)
+      + _chunk(b"IDAT", zlib.compress(bytes(raw), 6))
+      + _chunk(b"IEND", b"")
+  )
 
 
 def test_import_hoist_and_syntax_clean() -> None:
@@ -243,7 +295,6 @@ def test_mcp_router_scales_past_200_tools_and_batches(tmp_path: pathlib.Path) ->
     search_out = hub.find("Permission-To-Operate feeder_kv interconnection")
     assert "apps__submit_pto_interconnection_memo" in search_out.splitlines()[0]
 
-    # Bare tool name resolution works seamlessly too
     single_out = await hub.call("submit_pto_interconnection_memo", {"feeder_kv": 13.8, "approved": True})
     assert "OK:submit_pto_interconnection_memo" in single_out
 
@@ -260,25 +311,33 @@ def test_mcp_router_scales_past_200_tools_and_batches(tmp_path: pathlib.Path) ->
   asyncio.run(_run())
 
 
-def test_zero_footprint_inspector_catches_defects_without_stray_files(
+def test_zero_footprint_inspector_and_register_hygiene(
     tmp_path: pathlib.Path,
 ) -> None:
-  """Verifies `engineering_inspector` detects NaN/Excel/ZIP/PDF/symlink defects cleanly."""
+  """Verifies `engineering_inspector` detects NaN/Excel/ZIP/PDF/symlink/register/stub defects cleanly."""
 
   async def _run() -> None:
     session = LocalContainerFakeSession(tmp_path, "Inspect deliverables")
 
-    # 1. Clean workspace recon leaves 0 files
     recon_empty = await engineering_inspector.run_workspace_recon(session)
     assert recon_empty["files"] == []
     assert list(tmp_path.iterdir()) == []
 
-    # 2. Create good & bad deliverables
     good_csv = tmp_path / "good_schedule.csv"
     good_csv.write_text("cable_id,ampacity_a,vdrop_pct\nC1,240.5,1.82\n", encoding="utf-8")
 
     bad_csv = tmp_path / "bad_schedule.csv"
     bad_csv.write_text("cable_id,ampacity_a,vdrop_pct\nC1,NaN,#DIV/0!\n", encoding="utf-8")
+
+    bad_reg_csv = tmp_path / "constraint_register.csv"
+    bad_reg_csv.write_text(
+        "document,clause,value,applies_to\n"
+        '"UFC 3-301-01 SUPERSEDED; ASCE 7","1.1, 1.2, 1.3, 1.4","1 2 3 4 5 6 7 8 9 10",deck\n',
+        encoding="utf-8",
+    )
+
+    stub_py = tmp_path / "solution.py"
+    stub_py.write_text('raise SystemExit("dc_model submission stub was never replaced")\n', encoding="utf-8")
 
     fake_pdf = tmp_path / "fake_report.pdf"
     fake_pdf.write_text("Plain text pretending to be PDF", encoding="utf-8")
@@ -297,6 +356,8 @@ def test_zero_footprint_inspector_catches_defects_without_stray_files(
         [
             str(good_csv),
             str(bad_csv),
+            str(bad_reg_csv),
+            str(stub_py),
             str(fake_pdf),
             str(bad_zip),
             str(sym),
@@ -309,11 +370,106 @@ def test_zero_footprint_inspector_catches_defects_without_stray_files(
     res_by_name = {pathlib.Path(r["path"]).name: r for r in report["results"]}
     assert res_by_name["good_schedule.csv"]["warnings"] == []
     assert any("NaN" in w for w in res_by_name["bad_schedule.csv"]["warnings"])
+    assert any("superseded" in w.lower() for w in res_by_name["constraint_register.csv"]["warnings"])
+    assert any(">8 numbers" in w for w in res_by_name["constraint_register.csv"]["warnings"])
+    assert any("stub" in w.lower() for w in res_by_name["solution.py"]["warnings"])
     assert any("%PDF-" in w for w in res_by_name["fake_report.pdf"]["warnings"])
     assert any("0-byte" in w for w in res_by_name["submission.zip"]["warnings"])
     assert any("SyntaxError" in w for w in res_by_name["submission.zip"]["warnings"])
     assert any("SYMLINK" in w for w in res_by_name["linked.csv"]["warnings"])
     assert any("DOES NOT EXIST" in w for w in res_by_name["missing.xlsx"]["warnings"])
+
+  asyncio.run(_run())
+
+
+def test_stdlib_png_crop_view_image_aging_and_plan_keeper(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  """Verifies PIL-free `view_image` PNG crop/zoom, Pareto image aging, fallback, and Plan-Keeper."""
+  monkeypatch.setenv("MODEL_NAME", "gemini-4-neon")
+  monkeypatch.setenv("IMAGE_RETENTION_ROUNDS", "2")
+
+  # 1. Pure-stdlib PNG crop & auto-zoom verification (0 PIL needed)
+  sheet_bytes = _make_stdlib_rgba_png(320, 220)
+  img_dir = tmp_path / "input"
+  img_dir.mkdir()
+  sheet_path = img_dir / "A-101.png"
+  sheet_path.write_bytes(sheet_bytes)
+
+  cropped, fw, fh, box = engineering_inspector.crop_and_zoom_png_stdlib(
+      sheet_bytes, crop_box=[40, 30, 140, 110], zoom=2
+  )
+  assert (fw, fh) == (320, 220)
+  assert box == (40, 30, 140, 110)
+  _, cw, ch, _ = engineering_inspector.crop_and_zoom_png_stdlib(cropped, None)
+  assert (cw, ch) == (200, 160)
+
+  async def _run() -> None:
+    session = LocalContainerFakeSession(
+        tmp_path,
+        "Inspect input/A-101.png and write output/solution.py and output/reconciliation.json.",
+        timeout_sec=3600.0,
+    )
+    harness = serve.DiamondHarness(session)
+    assert "output/solution.py" in harness.deliverable_anchors
+    assert "output/reconciliation.json" in harness.deliverable_anchors
+
+    # Calling read_file on a PNG directs the agent to view_image
+    rf_out = await harness.dispatch_tool("read_file", {"path": "input/A-101.png"})
+    assert "view_image" in rf_out
+
+    # Calling view_image queues multimodal blocks with zero disk footprint
+    vi_out = await harness.dispatch_tool(
+        "view_image",
+        {"paths": ["input/A-101.png"], "crop_box": [0.25, 0.25, 0.75, 0.75]},
+    )
+    assert "320x220" in vi_out
+    assert len(harness._pending_visual_blocks) == 2
+    assert harness._pending_visual_blocks[1]["type"] == "image_url"
+
+    # Simulate message list with visual block at round 1, then age past round 4
+    msgs: list[dict[str, Any]] = [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": session.instruction},
+        {
+            "role": "user",
+            "content": list(harness._pending_visual_blocks),
+            "_hu_img_round": 1,
+        },
+    ]
+    wire = serve.clean_wire_messages(msgs)
+    assert "_hu_img_round" not in wire[2]
+    assert serve.purge_visual_messages(msgs, current_round=2, max_age_rounds=2) == 0
+    assert serve.purge_visual_messages(msgs, current_round=4, max_age_rounds=2) == 1
+    assert isinstance(msgs[2]["content"], str)
+    assert "archived after 3 turns" in msgs[2]["content"]
+
+    # Verify Plan-Keeper pin contains deliverable anchors
+    pin = harness.build_plan_keeper_pin()
+    assert "output/solution.py" in pin
+    assert "G = 1" in pin
+
+    # Verify automatic HTTP 400 fallback when a text-only model rejects image_url
+    msgs_vis: list[dict[str, Any]] = [
+        {"role": "system", "content": "sys"},
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "Sheet A-101"},
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAA"}},
+            ],
+            "_hu_img_round": 5,
+        },
+    ]
+    fixed, _ = await harness.remedy_bad_request(
+        "Invalid request: image_url is not supported by this text model",
+        msgs_vis,
+        [],
+        2000,
+    )
+    assert fixed is True
+    assert harness.vision_supported is False
+    assert isinstance(msgs_vis[1]["content"], str)
 
   asyncio.run(_run())
 
@@ -387,19 +543,26 @@ def _make_text_chunk(text: str) -> list[Any]:
   ]
 
 
-def test_gemini4_thought_signature_and_verifier_fix_loop(
+def test_gemini4_thought_signature_multimodal_e2e_and_verifier_fix_loop(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-  """Verifies `extra_content` preservation + `Worker -> Verifier -> Fix -> PASS`."""
+  """Verifies `view_image` injection + `extra_content` preservation + `Verifier -> Fix -> PASS`."""
   monkeypatch.setenv("MODEL_NAME", "gemini-4-neon")
-  # Add an input spec file so this runs the full engineering path (not micro fast-exit)
   (tmp_path / "design_spec.json").write_text(
       json.dumps({"max_vdrop_pct": 3.0, "load_kva": 500}), encoding="utf-8"
   )
+  (tmp_path / "E-101.png").write_bytes(_make_stdlib_rgba_png(160, 120))
 
   recorded_requests: list[dict[str, Any]] = []
   scripted_turns = [
-      # 1. Worker Turn 1: writes a draft CSV containing NaN by mistake
+      # 1. Worker Turn 1: calls view_image on E-101.png
+      _make_tool_chunk(
+          "call_v1",
+          "view_image",
+          {"paths": ["E-101.png"], "crop_box": [10, 10, 120, 90]},
+          thought_sig="sig_turn_view",
+      ),
+      # 2. Worker Turn 2: writes a draft CSV containing NaN by mistake
       _make_tool_chunk(
           "call_w1",
           "write_file",
@@ -409,13 +572,13 @@ def test_gemini4_thought_signature_and_verifier_fix_loop(
           },
           thought_sig="sig_turn_1",
       ),
-      # 2. Worker Turn 2: claims done
+      # 3. Worker Turn 3: claims done
       _make_text_chunk("Drafted output/wire_schedule.csv for F1."),
-      # 3. Verifier Round 1: flags the NaN & unverified voltage drop
+      # 4. Verifier Round 1: flags the NaN & unverified voltage drop
       _make_text_chunk(
           "1. output/wire_schedule.csv has `NaN` in R2C3 (`vdrop_pct`). Compute exact percentage <= 3.0%."
       ),
-      # 4. Worker Fix Turn 1: overwrites CSV with exact verified calculation
+      # 5. Worker Fix Turn 1: overwrites CSV with exact verified calculation
       _make_tool_chunk(
           "call_w2",
           "write_file",
@@ -425,11 +588,11 @@ def test_gemini4_thought_signature_and_verifier_fix_loop(
           },
           thought_sig="sig_turn_4",
       ),
-      # 5. Worker Fix Turn 2: updated executive summary
+      # 6. Worker Fix Turn 2: updated executive summary
       _make_text_chunk(
           "Delivered `/output/wire_schedule.csv`: optimized F1 to 500 kcmil with 1.94% voltage drop (<= 3.0%)."
       ),
-      # 6. Verifier Round 2: approves with PASS!
+      # 7. Verifier Round 2: approves with PASS!
       _make_text_chunk("PASS"),
   ]
 
@@ -445,7 +608,7 @@ def test_gemini4_thought_signature_and_verifier_fix_loop(
   async def _run() -> None:
     session = LocalContainerFakeSession(
         tmp_path,
-        "Size feeder F1 in output/wire_schedule.csv with voltage drop <= 3.0% at minimum conductor size.",
+        "Inspect E-101.png and size feeder F1 in output/wire_schedule.csv with voltage drop <= 3.0%.",
         timeout_sec=3600.0,
     )
     harness = serve.DiamondHarness(session, client=fake_client)  # type: ignore[arg-type]
@@ -455,13 +618,18 @@ def test_gemini4_thought_signature_and_verifier_fix_loop(
     csv_text = (tmp_path / "output" / "wire_schedule.csv").read_text(encoding="utf-8")
     assert "500,1.94" in csv_text
     assert "NaN" not in csv_text
-    assert len(session.usages) == 6
+    assert len(session.usages) == 7
 
-    # Verify Gemini 4 `extra_content` (`thought_signature`) was preserved in Turn 2!
+    # Verify Turn 2 received the multimodal `image_url` user block AND preserved Gemini 4 `thought_signature`!
     turn2_msgs = recorded_requests[1]["messages"]
+    assert all(not any(k.startswith("_hu_") for k in m) for m in turn2_msgs)
+    vis_msgs = [m for m in turn2_msgs if isinstance(m.get("content"), list)]
+    assert len(vis_msgs) == 1
+    assert any(p.get("type") == "image_url" for p in vis_msgs[0]["content"])
+
     assistant_with_tc = [m for m in turn2_msgs if m.get("role") == "assistant" and m.get("tool_calls")][0]
     tc0 = assistant_with_tc["tool_calls"][0]
-    assert tc0["extra_content"] == {"google": {"thought_signature": "sig_turn_1"}}
+    assert tc0["extra_content"] == {"google": {"thought_signature": "sig_turn_view"}}
 
   asyncio.run(_run())
 
@@ -542,17 +710,13 @@ def test_thinking_length_stall_recovers_by_lowering_effort(
 
   recorded_requests: list[dict[str, Any]] = []
   scripted_turns = [
-      # Turn 1: hits length ceiling purely in internal reasoning (empty text & calls)
       _make_empty_length_chunk(),
-      # Turn 2: after automatic step-down to medium effort + modular alert, emits write_file!
       _make_tool_chunk(
           "call_mod_1",
           "write_file",
           {"path": "output/result.csv", "content": "id,val\n1,42.0\n"},
       ),
-      # Turn 3: finishes cleanly
       _make_text_chunk("Created output/result.csv."),
-      # Verifier Round 1: PASS
       _make_text_chunk("PASS"),
   ]
 

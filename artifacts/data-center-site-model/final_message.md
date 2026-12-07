@@ -1,63 +1,57 @@
 ### Deliverable
-- **`/app/files/frontier__DCBim__p6_002/submission/model.ifc`** (`11,025` bytes, 166 sequential IFC4 STEP entities, verified via `inspect_deliverables` with `ifc_step_ok: true` and `0` warnings, and via an independent pure-Python IFC4 STEP parser & 2D/3D site-layout verifier with `0` errors across both Phase 1 standalone and Full Build-Out).
+- **File**: `/app/files/frontier__DCBim__p6_002/submission/model.ifc` (11,360 bytes, 174 STEP entities, `FILE_SCHEMA(('IFC4'))`, SI `METRE` units, validated with `inspect_deliverables` (`ifc_step_ok: true`, 0 warnings) and an independent round-trip STEP/semantic/17-constraint auditor).
 
 ---
 
-### Design Strategy & Optimized Objective
+### Site Design & 3D Massing Summary (Local CRS, Metres)
 
-A Steiner-hub substation placement in the northern upland area (`SUB` positioned directly between the eastern power point of interconnection `(320, 195)`, `DH_P1`, and `DH_P2`) minimizes total medium-voltage cable length while routing one continuous 6.0 m access road from the single south-frontage entrance `(180, 0)` cleanly through the ~30 m upland corridor between `WET1` and `WET2`. All 7 program elements are axis-aligned 4-vertex simple rectangles with integer coordinates in metres (local CRS).
+All 7 program structures are modeled as extruded `IfcBuilding` solids (`Body` / `SweptSolid` via `IfcExtrudedAreaSolid` over CCW 4-vertex `IfcIndexedPolyCurve` footprints, identity `IfcLocalPlacement`, no `BoundingBox` representations) with real `IfcBuildingStorey` entities and complete `DCD_Layout` property sets (`LayoutId`, `LayoutType`, `Phase`, `HeightM`, `GrossFloorAreaM2`):
 
-| Metric | Phase 1 Standalone | Phase 1 Limit | Full Build-Out | Full Build-Out Limit | Reference Cost |
-|---|---:|---:|---:|---:|---:|
-| MV Cable Length (`1.0×`) | `103.29 m` | — | `182.51 m` | — | — |
-| Roadway Length (`0.3×`) | `321.50 m` | — | `340.90 m` | — | — |
-| **Weighted Objective (`1.0·MV + 0.3·Road`)** | **`199.74`** | `<= 314.0` (`-114.26` margin) | **`284.78`** | `<= 473.0` (`-188.22` margin) | `454.7` (`-169.92`) |
-
----
-
-### Building Program, 3D Massing & IFC4 Solids
-
-All solids are modeled as `IfcBuilding` entities aggregated under `IfcSite` (`SITE_p6_002`), each with a `'Body','SweptSolid'` `IfcExtrudedAreaSolid` over a CCW `IfcIndexedPolyCurve`/`IfcArbitraryClosedProfileDef`, real `IfcBuildingStorey` entities aggregated under each building, and a complete `DCD_Layout` property set (`LayoutId`, `LayoutType`, `Phase`, `HeightM`, `GrossFloorAreaM2`).
-
-| ID | Type | Phase | Footprint `[x0,x1] × [y0,y1]` (m) | Area (m²) | Aspect Ratio | Z-Range (m) | Height (m) | Storeys (Elevations, m) | Floor-to-Floor (m) | GFA (m²) | Min Setback (m) |
-|---|---|---:|---|---:|---:|---|---:|---|---:|---:|---:|
-| `DH_P1` | `data_hall` | 1 | `[152, 216] × [189, 260]` | `4,544` (`>= 4,500`) | `1.11` (`<= 2.5`) | `[0.0, 10.4]` | `10.4` | `2` (`0.0, 5.2`) | `5.2` (`∈ [3.2, 5.5]`) | `9,088` (`>= 7,200`) | `20.0` (`>= 18`) |
-| `DH_P2` | `data_hall` | 2 | `[76, 148] × [192, 256]` | `4,608` (`>= 4,500`) | `1.12` (`<= 2.5`) | `[0.0, 10.4]` | `10.4` | `2` (`0.0, 5.2`) | `5.2` (`∈ [3.2, 5.5]`) | `9,216` (`>= 7,200`) | `24.0` (`>= 18`) |
-| `SUB` | `substation` | 1 | `[226, 276] × [168, 189]` | `1,050` (`>= 1,000`) | `2.38` | `[0.0, 5.2]` | `5.2` | `1` (`0.0`) | `5.2` | `1,050` | `44.0` (`>= 18`) |
-| `CTP` | `cooling_plant` | 1 | `[226, 253] × [193, 223]` | `810` (`>= 800`) | `1.11` | `[0.0, 3.5]` | `3.5` | `1` (`0.0`) | `3.5` | `810` | `57.0` (`>= 18`) |
-| `GEN` | `generator_yard` | 1 | `[278, 301] × [238, 261]` | `529` (`>= 500`) | `1.00` | `[0.0, 3.4]` | `3.4` | `1` (`0.0`) | `3.4` | `529` | `19.0` (`>= 18`) |
-| `BRM` | `berm` | 1 | `[261, 301] × [221, 230]` | `360` (`>= 300`) | `4.44` | `[0.0, 5.4]` | `5.4` | `1` (`0.0`) | `5.4` | `360` | `19.0` (exempt) |
-| `RET` | `stormwater_retention` | 1 | `[20, 140] × [20, 38]` | `2,160` (`>= 100`) | `6.67` | `[-0.3, 0.0]` | `0.0` | `1` (`0.0`) | — | `2,160` | `20.0` (exempt) |
+| ID | Type | Phase | Footprint `[x0, x1] × [y0, y1]` (m) | Footprint Area (m²) | Aspect | Height / Z-Range (m) | Storeys (Elevations, m) | GFA (m²) |
+|---|---|---:|---|---:|---:|---|---:|---:|
+| `DH_P1` | `data_hall` | 1 | `[185.5, 243.5] × [181.0, 260.0]` | 4,582.0 (`≥ 4,500`) | 1.362 (`≤ 2.5`) | `10.0` (`[0.0, 10.0]`) | 2 (`0.0, 5.0`; f2f `5.0`) | 9,164.0 (`≥ 7,200`) |
+| `DH_P2` | `data_hall` | 2 | `[104.5, 172.5] × [191.0, 258.5]` | 4,590.0 (`≥ 4,500`) | 1.007 (`≤ 2.5`) | `10.0` (`[0.0, 10.0]`) | 2 (`0.0, 5.0`; f2f `5.0`) | 9,180.0 (`≥ 7,200`) |
+| `SUB` | `substation` | 1 | `[253.5, 301.5] × [167.5, 189.0]` | 1,032.0 (`≥ 1,000`) | — | `9.0` (`[0.0, 9.0]`) | 1 (`0.0`) | 1,032.0 |
+| `CTP` | `cooling_plant` | 1 | `[253.5, 301.5] × [193.0, 210.0]` | 816.0 (`≥ 800`) | — | `4.0` (`[0.0, 4.0]`) | 1 (`0.0`) | 816.0 |
+| `GEN` | `generator_yard` | 1 | `[275.0, 301.5] × [240.0, 261.5]` | 569.75 (`≥ 500`) | — | `3.5` (`[0.0, 3.5]`) | 1 (`0.0`) | 569.75 |
+| `BRM` | `berm` | 1 | `[255.5, 301.5] × [225.0, 235.0]` | 460.0 (`≥ 300`) | — | `9.0` (`[0.0, 9.0]`) | 1 (`0.0`) | 460.0 |
+| `RET` | `stormwater_retention` | 1 | `[20.0, 140.0] × [19.0, 39.0]` | 2,400.0 (`≥ 1,610.4`) | — | `0.0` (`[-0.3, 0.0]`) | 1 (`0.0`) | 2,400.0 |
 
 ---
 
-### Road & Medium-Voltage Networks (`DCD_Networks` on `IfcSite`)
+### Routed Networks & Connectivity (`DCD_Networks` on `IfcSite`)
 
-Embedded as `IFCTEXT` property `json` in `DCD_Networks` on `IfcSite`:
-- **`ROAD_P1`** (`road`, `width_m = 6.0`, `phase = 1`, length `321.50 m`): `[[180.0, 0.0], [180.0, 183.0], [221.0, 183.0], [221.0, 239.0], [262.5, 239.0]]`
-- **`ROAD_P2`** (`road`, `width_m = 6.0`, `phase = 2`, length `19.40 m`): `[[180.0, 183.0], [160.6, 183.0]]` (joins `ROAD_P1` at exact vertex `(180.0, 183.0)`)
-- **`MV_UTIL`** (`mv_power`, `width_m = 0.0`, `phase = 1`, length `95.79 m`): `[[320.0, 195.0], [277.5, 190.0], [224.5, 190.0]]` (`utility_feed` `POI <-> SUB`)
-- **`MV_DH1`** (`mv_power`, `width_m = 0.0`, `phase = 1`, length `7.50 m`): `[[224.5, 190.0], [217.0, 190.0]]` (`power_feed` `SUB <-> DH_P1`)
-- **`MV_DH2`** (`mv_power`, `width_m = 0.0`, `phase = 2`, length `79.22 m`): `[[224.5, 190.0], [217.0, 187.5], [151.0, 187.5], [147.0, 191.0]]` (`power_feed` `SUB <-> DH_P2`)
-- **Graph nodes**: `["DH_P1", "DH_P2", "SUB", "GEN", "CTP", "BRM", "RET", "GATE", "POI"]` with typed edges for `utility_feed`, both `power_feed`s, and `vehicle_access`.
+- **Roads (`width_m = 6.0`)**:
+  - `ROAD_P1_MAIN` (Phase 1, `324.00 m`): `[[180.0, 0.0], [180.0, 175.0], [248.5, 175.0], [248.5, 243.0], [261.0, 243.0]]` — single approved entrance on the south frontage `y = 0`, routed up the center of the upland corridor between `WET1` and `WET2` to serve `DH_P1`, `SUB`, `CTP`, and `GEN`.
+  - `ROAD_P2_EXT` (Phase 2, `19.00 m`): `[[180.0, 175.0], [180.0, 194.0]]` — joins `ROAD_P1_MAIN` at `(180.0, 175.0)` (`0.0 m` gap) to serve `DH_P2`.
+- **Medium-Voltage Distribution (`width_m = 0.0`)**:
+  - `MV_UTIL` (Phase 1, `68.60 m`): `[[320.0, 195.0], [303.5, 190.5], [252.0, 190.5]]` (`utility_feed`: `UTILITY ↔ SUB`, originates at utility POI `(320, 195)`).
+  - `MV_P1` (Phase 1, `16.32 m`): `[[252.0, 190.5], [244.5, 205.0]]` (`power_feed`: `SUB ↔ DH_P1`).
+  - `MV_P2` (Phase 2, `99.00 m`): `[[252.0, 190.5], [246.0, 178.0], [175.5, 178.0], [173.5, 192.5]]` (`power_feed`: `SUB ↔ DH_P2`).
+  - All three MV polylines meet at a shared bus junction `(252.0, 190.5)` (`0.0 m` join gap, `2.12 m ≤ 5.0 m` from `SUB`), terminate `1.00 m ≤ 5.0 m` outside `DH_P1`/`DH_P2`, and stay strictly outside every building footprint (zero cross-phase interference per Clause 7.5).
 
 ---
 
-### Binding Requirement Audit & Safety Margins
+### Verification of All 17 Binding Requirements & Objective Value
 
-Non-binding distractor clauses excluded after cross-document audit: §2.1 (retail loading berths), §2.4 (heritage tree), §4.3 (mapped watercourse), §4.5 (FEMA Zone A floodplain), §6.1 (sanitary sewer > 60 m), §7.2 (model home complexes), §8.2 (survey monument reset). All 17 binding requirements (including Addendum A) pass simultaneously in both Phase 1 standalone and Full Build-Out:
+Non-binding distractor clauses excluded after site audit: 2.1 (retail loading), 2.4 (heritage tree), 4.3 (watercourse), 4.5 (FEMA Zone A), 6.1 (sanitary sewer > 60 m), 7.2 (model homes), 8.2 (survey monument admin).
 
-1. **Program & Aspect Ratio (§1, §7.4)**: All 7 buildings present with required types, phases, minimum footprints, and data hall aspect ratios `1.11` & `1.12 <= 2.5`.
-2. **Setbacks (§2.3)**: Minimum lot-line setback is `19.0 m >= 18.0 m` across **all 7 buildings** (even exempt `BRM` at `19.0 m` and `RET` at `20.0 m`). Minimum inter-building separation is `4.0 m`.
-3. **Lot Coverage (§2.5)**: Non-exempt footprint sum is `11,541 m²` (`12.88% <= 15.10%` of `89,600 m²`, margin `1,988.6 m²`; `7.74%` in Phase 1).
-4. **Fire Apparatus Access (§3.1, Schedule C)**: Single continuous 6.0 m road network originating at `(180.0, 0.0)` on south frontage; maximum building-to-road-centerline distance is `15.50 m <= 18.0 m` in both Phase 1 and Full Build-Out.
-5. **Hazard Separation (§3.2, Schedule B)**: Minimum distance from Class H-1 `GEN` to any occupied structure (`DH_P1`, `DH_P2`, `SUB`, `CTP`) is `29.15 m >= 28.0 m` (`GEN` to `CTP`).
-6. **Single South Frontage Entrance (§3.3, §8.4)**: Exactly one entrance at `(180.0, 0.0)` (`0.0 m` from south frontage `y = 0`); no other road point approaches any parcel boundary.
-7. **Wetland `WET1` & `WET2` Protection (§4.1, §4.4)**: Minimum building distance is `15.73 m` to `WET1` and `9.79 m` to `WET2` (`>= 8.0 m`). Minimum buffered road-edge distance (after subtracting 3.0 m road half-width) is `10.01 m` to `WET1` and `17.00 m` to `WET2` (`>= 8.0 m`, zero crossings).
-8. **Stormwater Retention (§4.2)**: `RET = 2,160 m²` vs. `11.8%` impervious requirement of `1,603.2 m²` (excluding `BRM`) or `1,645.7 m²` (conservatively including `BRM`) at Full Build-Out (`1,045.7–1,088.2 m²` in Phase 1) — margin `> 514 m²`.
-9. **Acoustic Compliance (§5.1, A.6)**: Using spherical spreading `Lw − 20 log10(d) − 11 dB` with `10 dB` 3D line-of-sight barrier credit (Phase 1 structures only for Phase 1):
-   - **Phase 1**: `R1 = 36.30 dB(A)`, `R2 = 36.87 dB(A)` (`<= 42.35 dB(A)`, margins `6.05 dB` and `5.48 dB`).
-   - **Full Build-Out**: `R1 = 36.66 dB(A)`, `R2 = 37.10 dB(A)` (`<= 42.35 dB(A)`, margins `5.69 dB` and `5.25 dB`).
-10. **3D Visual Screening of `GEN` (§5.2, A.2)**: Every 3D ray from viewer eye height `1.7 m` at `R1 (-25, 140)` and `R2 (160, -30)` across 100 sample points on `GEN` (`z ∈ [0, 3.4 m]`) is intercepted by Phase 1 structures alone: `DH_P1` (`h = 10.4 m`) screens `GEN` from `R1` with `>= +7.35 m` vertical clearance and `>= 66.83 m` 2D chord; `BRM` (`h = 5.4 m`) alone screens `GEN` from `R2` with `>= +2.05 m` vertical clearance and `>= 9.71 m` 2D chord (with `SUB` providing secondary shielding).
-11. **MV Connectivity, Plausibility & Cross-Phase Non-Interference (§6.2, §6.3, §6.5, §7.5, §8.1, §8.3)**: All three MV lines join at exact common bus `(224.5, 190.0)` (`0.0 m` join gap, `1.80 m <= 5.0 m` from `SUB`), terminate `0.0 m` at `POI` and `1.00 m <= 5.0 m` outside `DH_P1` and `DH_P2`, exceed even strict centroid-to-centroid straight-line lengths (`103.29 m >= 81.27 m` in Phase 1; `182.51 m >= 146.26 m` at Full Build-Out), have all segment lengths `>= 7.5 m >= 0.5 m`, and never enter any building footprint (`>= 1.00 m` clearance everywhere).
-12. **3D Massing & Storeys (A.1, A.3, A.4, A.5)**: `GFA(DH_P1) = 9,088 m² >= 7,200 m²`, `GFA(DH_P2) = 9,216 m² >= 7,200 m²`, max structure height `10.4 m <= 13.8 m`, and multi-storey floor-to-floor height `5.2 m ∈ [3.2, 5.5] m`.
+| Requirement (Brief / Addendum A) | Limit | Phase 1 Achieved | Full Build-Out Achieved | Margin |
+|---|---|---|---|---|
+| Program areas, aspect ratios, non-overlap | Min areas; DH aspect `≤ 2.5`; no overlap | All valid; min bldg gap `4.00 m` | All valid; min bldg gap `4.00 m` | Pass (`+4.0 m` gap) |
+| Lot-line setbacks (2.3) | `≥ 18.0 m` (BRM/RET exempt) | `18.50 m` (all incl. BRM/RET) | `18.50 m` (all incl. BRM/RET) | `+0.50 m` |
+| Aggregate lot coverage (2.5) | `≤ 15.1%` (`13,529.6 m²`) | `7.812%` (`6,999.75 m²`) | `12.935%` (`11,589.75 m²`) | `1,939.85 m²` |
+| Fire apparatus access & continuity (3.1, Sched. C) | `≤ 18.0 m` from continuous road | `14.00 m` max | `14.00 m` max | `+4.00 m` |
+| Class H-1 hazard separation (3.2, Sched. B) | `GEN ≥ 28.0 m` from occupied | `30.00 m` min | `30.00 m` min | `+2.00 m` |
+| Single south frontage entrance (3.3, 8.4) | 1 entrance `≤ 2.0 m` of `y = 0` | 1 entrance at `(180.0, 0.0)` | 1 entrance at `(180.0, 0.0)` | `0.00 m` offset |
+| Wetland `WET1` exclusion & buffer (4.4) | `≥ 8.0 m`; no road crossing | Bldg `27.77 m`, road edge `17.00 m` | Bldg `16.84 m`, road edge `17.00 m` | `≥ +8.84 m` |
+| Wetland `WET2` exclusion & buffer (4.1) | `≥ 8.0 m`; no road crossing | Bldg `11.67 m`, road edge `12.00 m` | Bldg `11.67 m`, road edge `12.00 m` | `≥ +3.67 m` |
+| Stormwater retention area (4.2) | `≥ 11.8%` of roofs + roads | `2,400.0 m²` vs `1,055.4 m²` req | `2,400.0 m²` vs `1,610.4 m²` req | `+789.6 m²` (+49%) |
+| Cumulative noise at `R1`, `R2` (5.1, A.6) | `≤ 42.35 dB(A)` | `R1: 35.99`, `R2: 36.78 dB(A)` | `R1: 36.28`, `R2: 37.02 dB(A)` | `≥ 5.33 dB` |
+| 3D visual screening of `GEN` (5.2, A.2) | Blocked from `R1`, `R2` (`z = 1.7 m`) | Vert `+7.04/+5.60 m`; Lat `+33.7/+6.8 m` | Vert `+7.38/+5.60 m`; Lat `+33.7/+6.8 m` | Full footprint screened |
+| MV connectivity & length plausibility (6.2, 6.3, 6.5, 8.3) | Continuous; `≥ max_sl`; `≤ 5 m` conn | `84.93 m ≥ 75.86 m` | `183.93 m ≥ 146.57 m` | `+9.07 m` (P1) / `+37.36 m` (Full) |
+| Phase 1 utility cost cap (7.1) | `1.0·MV + 0.3·Road ≤ 314.0` | `84.93 + 0.3(324.0) = 182.13` | — | `+131.87` |
+| Full build-out utility cost cap (6.4) | `1.0·MV + 0.3·Road ≤ 473.0` | — | **`183.93 + 0.3(343.0) = 286.83`** | `+186.17` (`167.9` below ref `454.7`) |
+| Phase 1 standalone & scope (7.3, 7.4) | Full P1 compliance; 1 DH in P1 | Verified independently | Verified | Pass |
+| Cross-phase non-interference (7.5) | No line under different-phase bldg | Zero overlaps with any building | Zero overlaps with any building | Pass |
+| 3D massing: GFA, height, floor-to-floor (A.1, A.3–A.5) | `H ≤ 13.8 m`; `f2f ∈ [3.2, 5.5]`; `GFA ≥ 7,200` | `H ≤ 10.0 m`; `f2f = 5.0 m`; `9,164 m²` | `H ≤ 10.0 m`; `f2f = 5.0 m`; `9,180 m²` | Pass |

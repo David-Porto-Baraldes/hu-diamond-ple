@@ -1,44 +1,40 @@
-All peer-review defects identified in `design_basis.md` and `calculations.pdf` have been corrected dynamically from the single-source-of-truth `DIAPH-MT 1.0` solver output, repackaged into `/filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip` (`281,287 bytes`, `sha256: 6e70da0a8ca8`), and re-verified with `inspect_deliverables` (0 warnings) and our full 7-gate independent EOR cross-consistency audit.
+All four peer-review defects have been corrected, visually verified via `view_image`, and validated with `inspect_deliverables` (`warning_count: 0`).
 
-### Peer-Review Corrections Completed
-1. **`design_basis.md` Section 1 Table 1 (`Spec 01 33 00` Section 1.6):** Replaced the table with all nine exact required `item` names verbatim (`Kzt`, `Ke`, `q_h_psf`, `screen_wall_top_ft`, `asbuilt_opening_panel`, `asd_combination`, `omega_d`, `analysis_method`, `mesh_level`), each populated with its verified value and governing source citation:
-   - `Kzt` = `1.19` (`TS-2026-02` Section 4; `EOR-NDDC-A2-S01 Rev 2` Section 4.3)
-   - `Ke` = `0.8671` (`ALTA-2025-77` Section 1; `EOR-NDDC-A2-S01 Rev 2` Section 4.4)
-   - `q_h_psf` = `28.75` (`EOR-NDDC-A2-S01 Rev 2` Section 4.2, `h = 28.00 ft`, strength level)
-   - `screen_wall_top_ft` = `36.00` (`SR-2026-118` Section 5.2; `NDDC-A2 Federated Model 2026`)
-   - `asbuilt_opening_panel` = `S14` (`NDDC-A2 Federated Model 2026` `S14-O1`; `PC-S02 Rev 2` Note 4)
-   - `asd_combination` = `0.6W` (`EOR-NDDC-A2-S01 Rev 2` Section 3.3)
-   - `omega_d` = `2.35` (`CDS-B36` Note 2)
-   - `analysis_method` = `semi-rigid (DIAPH-MT 1.0)` (`NDDC-AHJ-014` Section 3; `EOR-NDDC-A2-S01 Rev 2` Section 9)
-   - `mesh_level` = `L2 (H = 5.0 ft)` (`EOR-NDDC-A2-S01 Rev 2` Section 9.7)
-2. **`design_basis.md` Sections 3.7, 3.8, and 4 Cross-Consistency:** Corrected all four prose values dynamically from `final_results.json` to match `lateral_schedule.xlsx` exactly:
-   - Pier `S14-L1` (`L = 30 in`, `t = 8 in`, `h = 336 in`): **`k = 5.703 kip/in`** (Section 3.7)
-   - Piers `S10-L1` and `S10-L2` (`L = 48 in`, `t = 10 in`, `h = 336 in`): **`k = 28.930 kip/in`** (Section 3.8)
-   - Controlling deck zone `Z43` unit shear (`398.79 / 417.02 plf`, DCR `0.956`): occurs under **`W08`** (Section 4)
-   - Maximum X-axis diaphragm deflection: **`0.3547 in` under `W06`** (with **`0.3034 in` under `W07`**), and maximum Y-axis deflection **`0.5406 in` under `W01`** (Section 4)
-   - Controlling tie-down panel `E201` stability DCRs: total overturning DCR **`0.400`** (`389.4 / 973.0 kip-ft`) and T1 uplift DCR **`0.337`** (`(389.4 - 93.0) / 880.0`), with controlling non-tie-down panel `N202` at `0.993` (Section 4)
-3. **`calculations.pdf` Internal Consistency (Pages 5 and 8):**
-   - **Page 5 (Section 3.2 note):** Updated X-axis diaphragm deflection to **`0.3547 in (W06; 0.3034 in under W07)`**, matching Page 1 and `lateral_schedule.xlsx` (`Drift` sheet).
-   - **Page 8 (Section 7 Compliance Verification table):** Updated deck zone shear governing scenario to **`Max DCR = 0.956 (Z43, W08)`**, deflection to **`0.5406 in (W01, Y); 0.3547 in (W06, X)`**, and panel stability/tie-downs to **`7 T1; OT DCR 0.400 (T1 uplift 0.337)`**, matching Page 7 exactly.
+### Summary of Peer-Review Fixes Implemented
+
+1. **Verbatim Clause Corrections & Missing Active Clauses (`constraint_register.xlsx`, sheet `Register`):**
+   - Corrected `OBD-NDDC-A2` Sections **`4.1`** (structural system), **`4.2`** (`50`-year design service life), and **`4.5`** (primed deck, acoustic deck not required) and `CDS-B36` **`Note 1`** (`1-1/2 in` wide-rib deck, `36 in` cover width, mechanically fastened and stitched) and **`Note 3`** (ribs perpendicular to supporting joists, uniform sidelap spacing) to match the issued documents verbatim.
+   - Added active rows for **`EOR-NDDC-A2-S01 | 1`** (Seismic Design Category B; wind governs lateral design in both directions) and **`NDDC-A2_Federated_Model_2026.ifc | Pset_PrecastPanel`** (as-built panel marks, stations, thicknesses, top elevations, `5000 psi` concrete strength).
+2. **Strict `<= 8` Numeric Token Hygiene Across All Columns (`constraint_register.xlsx`):**
+   - Split multi-parameter rows (`EOR-NDDC-A2-S01 | 6.6`, `SR-2026-118 | 5.2`, `CDS-B36 | Table 3 Diaphragm`, and `KRS-CH | Table 1 Sections`) into atomic rows so **every single row** across all 6 columns combined contains **`<= 7` numeric tokens** (strictly `<= 8` limit).
+   - Final register: **138 atomic rows** (`<= 150` limit), 1 active document and 1 verbatim-verified clause per row, zero superseded or out-of-scope citations.
+3. **DXF Text Collision Resolution & Drift Rounding (`diaphragm_plan.dxf`):**
+   - Raised the master title, subtitle, and ASD (`0.6W`) face statement to `y = 244.0 / 235.5 / 227.5` (clear of `LINE N1` reaction labels at `y = 209.0`).
+   - Shifted Plan 1 and Plan 2 titles/subtitles down to `y = -40.0 / -46.5` (clear of `LINE S` labels at `y = -29.0`) and general notes to `y = -58.0`.
+   - Adjusted `Z43` zone text (`y = 127.5`) and `C-N2` label (`y = 137.0`) so both sit cleanly clear of each other and of the `N2` shear ordinates.
+   - Corrected Plan 2 subtitle `W07` X-drift dynamically from `0.3276 in` to **`0.328 IN`** (`<= 0.55 IN`). Visually confirmed zero text collisions via `view_image`.
+4. **Cap-Margin Typo & Figure 1 Polish (`design_basis.md` & `calculations.pdf`):**
+   - Updated `design_basis.md` Section 4 dynamically to **`$103,058.27` (`33.2%`) below the `$310,000.00` cap** (`$310,000.00 - $206,941.73 = $103,058.27`).
+   - Repositioned `Z13` (`y = 161` clear above `K-N2`), rotated `C-E2 PL12x1` vertically clear of `"GENERATOR YARD NOTCH (60'x40')"`, and tightened `Z43` label spacing in `calculations.pdf` Page 2 Figure 1. Visually confirmed clean layout via `view_image`.
 
 ---
 
-### Final Verified Deliverable Package (`output/submission.zip`)
-- **`lateral_schedule.xlsx`** (`23,551 bytes`) — All 9 sheets (`DeckZones`, `ChordSchedule`, `Piers`, `ShearWalls`, `Diaphragm`, `Chords`, `Drift`, `Convergence`, `Cost`), ASD (`0.6W`) magnitudes at Level `L2` (`H = 5.0 ft`), exact match to independent EOR re-analysis (`max err <= 0.0005 kips`, `0.005 plf`, `0.00005 in`).
-- **`diaphragm_plan.dxf`** (`81,830 bytes`) — Building grid in feet, all 7 required layers populated, both `TRANSVERSE` (`W01`) and `LONGITUDINAL` (`W07`) plans drawn and labelled, `ASD (0.6W)` stated on face.
-- **`constraint_register.xlsx`** (`13,723 bytes`) — Sheet `Register`, 126 verified rows (`<= 150` limit, 1 active document and 1 verbatim clause per row, `<= 7` numeric tokens per row, zero superseded or other-building citations).
-- **`calculations.pdf`** (`301,643 bytes`) — 8 portrait `8.5 x 11 in` pages, all 7 required sections, `VE-1` exact verification, L1/L2/L3 convergence (`0.177% <= 5.0%`), unit shear contour figures, and internally consistent ASD tables.
-- **`design_basis.md`** (`12,794 bytes`) — Exact 9-key Table 1, exact 6-wall-line Table 2 (`S: W07`, `E: W04`, `N1: W06`, `W: W01`, `N2: W04`, `E2: W01`), and complete conflict resolution prose.
+### Final Verified Deliverable Package (`warning_count: 0`)
 
-### Summary of Optimized Lateral Package Performance & Cost
-| Check | Limit | Achieved Value | Status |
-| --- | --- | --- | --- |
-| **Total Installed Cost** | `<= $310,000.00` | **`$199,133.93`** (`$138,842.00` deck + `$17,241.93` chords + `$25,900.00` E1 + `$17,150.00` T1) | **PASS** (`$110,866.07` under cap) |
-| **Distinct Deck Types** | `<= 4` | `4` (`D22-36/4-2`, `D22-36/4-4`, `D22-36/7-4`, `D20-36/7-4`; Z22 `1.15x G'` stiffness only) | **PASS** |
-| **Deck Zone Unit Shear (ASD)** | `DCR <= 1.000` | `0.956` (`Z43`: `398.79 / 417.02 plf`, `W08`) | **PASS** (`4.4%` margin) |
-| **Diaphragm Deflection** | `<= 0.5500 in` | `0.5406 in` (`W01`, Y) / `0.3547 in` (`W06`, X; `0.3034 in` `W07`) | **PASS** (`1.7%` margin) |
-| **Precast Pier Drift** | `<= h/400 = 0.8400 in` | `0.0415 in` (`E201`, `W01`) | **PASS** (`95.1%` margin) |
-| **Chord & Collector Axial (T/C)** | `DCR <= 1.000` | `0.433` (`K-E2`: `8.79 / 20.3 kips`; `PL3x3/8` typ, `PL12x3/4` on `C-E2`) | **PASS** (`56.7%` margin) |
-| **Panel Base Shear (`B1`)** | `<= 1.40 kips/ft * L` | `13.91 / 14.00 kips` (`E201`, `DCR = 0.993`) | **PASS** (`0.66%` margin) |
-| **Panel Embeds (`E1`) & Tie-Downs (`T1`)** | `<= 8'` o.c., min 2, `0.6D+0.6W` | `140` E1 embeds; `7` T1 panels (`OT DCR = 0.400`, `T1 uplift DCR = 0.337`) | **PASS** |
-| **Mesh Convergence (`L2` vs `L3`)** | `<= 5.0%` (`W01` Line `W`) | `0.177%` (`47.222` vs `47.305 kips`) | **PASS** |
+Identical regular-file archives (`218,196 bytes`, SHA-256 prefix `b3b1fe5876fb`) are written and verified at:
+- `/filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip`
+- `/filesystem/output/submission.zip`
+
+| Member File | Size | Verified Status |
+| --- | ---: | --- |
+| `lateral_schedule.xlsx` | 24,158 B | 9 worksheets matching template headers; 0 blanks/errors; exact `$206,941.73` cost reconciliation |
+| `diaphragm_plan.dxf` | 93,149 B | AC1024 DXF on building grid (ft); all 7 required layers; `TRANSVERSE`, `LONGITUDINAL`, and `ASD` face notes; 0 overlaps |
+| `constraint_register.xlsx` | 15,367 B | Sheet `Register`; 138 verbatim-verified atomic rows (`<= 7` numbers/row across all 6 cols); 0 invalid/superseded citations |
+| `calculations.pdf` | 212,457 B | 8 portrait `8.5 × 11 in` pages; ASD (`0.6W`) running headers/footers; clean embedded zone & shear figures |
+| `design_basis.md` | 10,488 B | Required parameter & governing scenario tables + complete conflict-resolution narrative; exact `$103,058.27` cap margin |
+
+### Key Verified Engineering Metrics (ASD `0.6W`)
+- **Wind & As-Built Basis:** 2021 IBC / ASCE 7-16, Risk Category III, $V = 115\text{ mph}$, Exposure C, $K_d = 0.85$, $K_{zt} = 1.19$, $K_e = 0.8671$ ($z_g = 3940.0\text{ ft}$), $h = 28.00\text{ ft}$, $q_h = 28.75\text{ psf}$; net roof area `39,600 sf`; **73 active piers** across 63 panels (field-cut `S14-O1` leaves `1.50 ft < 2.0 ft` east leg neglected); solid north screen wall `N108–N111` at `+36.00 ft`; `Z22` doubled joists (`1.15 × G'`, strength unchanged).
+- **Verification & Convergence:** Benchmark `VE-1` matched exactly (`185.23 plf`, `2.571 kips`, `0.16690 in`); `L2 → L3` mesh convergence on $R_W(\text{W01})$ = **`0.192% <= 5.0%`**.
+- **Governing Shear Wall Scenarios:** `S`: `W07` (`33.10 kips`), `E`: `W10` (`19.41 kips`), `N2`: `W08` (`26.29 kips`), `E2`: `W01` (`47.85 kips`), `N1`: `W07` (`22.88 kips`), `W`: `W01` (`48.40 kips`).
+- **Acceptance & Optimized Cost:** `4` distinct roof deck types (`<= 4` cap, max zone UR `0.945` in `Z33`); `C-E2 = PL12x1`, other 11 chord/collector lines `PL3x3/8` (max UR `0.626`); max diaphragm deflection **`0.5172 in <= 0.5500 in`** (`W01` Y; `W07` X = `0.3276 in`, envelope max X = `0.3943 in` in `W08`); max pier drift **`0.0416 in <= 0.8400 in`**; max Type `B1` base shear **`13.93 <= 14.00 kips`** (`E201`); `141` Type `E1` embeds; `10` Type `T1` tie-downs; **Total Installed Cost = `$206,941.73`** (`$103,058.27` / `33.2%` below the `$310,000.00` cap).

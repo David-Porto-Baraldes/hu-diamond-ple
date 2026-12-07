@@ -1,43 +1,48 @@
-The coordinated IFC4 model for data hall `hall_seed000_d000` has been authored from the seven-sheet drawing set (`A-101`, `A-301`, `A-601`, `A-602`, `M-101`, `E-101`, `F-101`), optimized for minimal clash-free overhead MEP routing, and verified against all schema, clash, connectivity, and code-compliance gates.
+The coordinated IFC4 BIM model and self-contained generator script for **Meridian Data Center Phase 1 — Data Hall 1 (`hall_seed000_d000`)** have been completed, verified clash-free, and validated with `express_rules=True`.
+
+---
 
 ### Deliverables
-- **`output/solution.py`** (35,832 bytes): Self-contained, deterministic Python script using only `ifcopenshell==0.8.4` and `numpy` (no PNG reads, no network). Runs in ~2.8 s and writes the IFC4 model to `sys.argv[1]` (default `output/model.ifc`).
-- **`output/model.ifc`** (532,023 bytes, 9,281 entities, 429 geometric products): Validated IFC4 model in millimetre project units (with metre placement-matrix translations and 2D profile points only).
-- **`output/reconciliation.json`** (6,957 bytes): Structured drawing-note reconciliation log documenting every dimension, elevation, spacing, and clearance extracted from all seven sheets and how each was applied.
+- **`output/solution.py`** — Self-contained deterministic Python script (`ifcopenshell==0.8.4` + `numpy` + stdlib only; no PNG reads; executes headless in ~2.9 s, writing the IFC4 model to `sys.argv[1]`, default `output/model.ifc`).
+- **`output/model.ifc`** — Generated IFC4 model (372,289 bytes, millimetre project units, placement-matrix translations in metres, 2D profile curves only, 270 solid `IfcProduct` elements).
+- **`output/reconciliation.json`** — Drawing-note reconciliation log documenting every dimension, datum, schedule entry, clearance, and code rule extracted from all seven drawing sheets (`A-101`, `A-301`, `A-601`, `A-602`, `M-101`, `E-101`, `F-101`) and how each was applied.
 
 ---
 
-### Reconciled Hall Geometry & Fit-Out Summary (Units: mm)
-- **Room Envelope & Datums (`A-101`, `A-301`, `A-602`)**: Interior `27,000 × 21,000 mm` (`45 × 35` tiles on `600 × 600 mm` grid `A..AS × 01..35`, origin at SW interior corner); finished floor at `±0 mm`, `35 mm` access-floor panel (`Z ∈ [-35, 0]`), structural slab top at `-900 mm` (`865 mm` clear under-floor plenum), minimum clear height `+2,600 mm`, ceiling slab soffit `+3,600 mm`.
-- **Structural Columns (`A-101` Note 6, `A-301` Note 4)**: 6 columns (`600 × 600 mm`, full clear height `Z ∈ [0, 3,600]`) at `X ∈ {8,400, 16,800, 25,200}` and `Y ∈ {8,400, 16,800}`.
-- **Cabinets (`A-601`, `A-101`)**: 128 `IfcFurniture` (`USERDEFINED` / `"Rack"`) units across Rows A–F (`119 × C1` at `600 × 1,200 × 2,000 mm` + `9 × N1` at `800 × 1,200 × 2,000 mm`, 42U, 8.0 kW, 1,250 kg), with exact bay accumulation from `X = 1,800 mm` (west half) and common cross-aisle east edge `X = 11,400 mm` (east half), including column gaps in Rows C & F and spare (`SP`) positions; facing rotations applied about each footprint centre (Rows A/C/E South `-Y`; Rows B/D/F North `+Y`).
-- **CRAH Units (`A-601`, `M-101`)**: 4 perimeter units (`CRAH-01..04`, `1,200 × 900 × 2,000 mm`, 100 kW, facing North at `Y ∈ [0, 900]` on tiles `B01, P01, AC01, AQ01`) + 18 in-row units (`CRAH-A01..F03`, `600 × 1,200 × 2,000 mm`, 50 kW, 3 per row).
-- **PDUs (`A-601`, `E-101`, `A-101` Note 8)**: 6 `IfcElectricDistributionBoard` (`PDU-01..06`, `762 × 813 × 1,959 mm`, 225 kVA), placed `1,800 mm` east of each row's east end with front flush to its row's front face (`900 mm` front working clearance; `1,800 mm` dedicated electrical space above).
-- **Cold-Aisle Containment (`A-602`, `A-101`)**: 4 roof panels (`CAC-BC` & `CAC-DE`, west `[1,800, 10,000]` and east `[11,400, 19,800]`, width `1,400 mm`, thickness `55.5 mm`, underside `+2,000 mm`) + 8 end doors (`60 × 1,200 × 2,055.5 mm`) flush at section ends with zero overlap.
-- **Sprinklers (`F-101`, `A-301`)**: 63 ceiling pendent heads (`9 × 7` grid at `3,000 × 3,000 mm`, `9.0 m²/head ≤ 12.1 m²` OH1, deflector at `+3,574.6 mm = 3,600 - 25.4 mm`; heads at `(16,500, 16,500)` and `(25,500, 16,500)` offset `35 mm` off the corners of `Column-B2` and `Column-C2` per `F-101` to maintain `10 mm` solid clearance) + 16 in-aisle heads beneath the containment roofs (deflector at `+1,974.6 mm`).
+### 1. Reconciled Hall Architecture & Fit-Out (254 Background Elements)
+- **Hall Envelope & Datums (`A-101`, `A-301`, `A-602`)**:
+  - Plan: `27,000 mm` (E–W, 45 tiles) × `21,000 mm` (S–N, 35 tiles) on `600 mm` tile grid with SW origin `(0, 0)`.
+  - Spatial hierarchy: `IfcProject` → `IfcSite` → `IfcBuilding` → `IfcBuildingStorey` (`Elevation = 0.0`) → `IfcSpace` (`PredefinedType="INTERNAL"`, `Pset_DCM_Hall`).
+  - Vertical datums (relative to FFL `±0`): structural slab `-900 mm`, under-floor usable pathway zone `-900 .. -55 mm` (`845 mm` tall, honoring `20 mm` ANSI/TIA-942-B 8.6.2 under-panel clearance), access floor panel `-35 .. 0 mm` (`IfcCovering` / `FLOORING`), minimum clear headroom `+2600 mm`, overhead pathway zone `+2600 .. +3115 mm` (`515 mm` tall), ceiling sprinkler deflectors `+3575 mm`, structural soffit `+3600 mm`.
+- **Structural Columns (`6 × IfcColumn / COLUMN`)**: `600 × 600 mm` on `8400 × 8400 mm` structural grid (`X ∈ {8400, 16800, 25200}`, `Y ∈ {8400, 16800}`), extending `Z = 0 .. 3600 mm` per `A-301` Note 4.
+- **Racks (`128 × IfcFurniture / USERDEFINED / "Rack"`, `Pset_DCM_Rack`)**: `119 × C1 (600 × 1200 × 2000 mm)` + `9 × N1 (800 × 1200 × 2000 mm)` across Rows A–F with common cross-aisle east edge at `X = 11,400 mm` (`1200 mm` clear between containment doors per ANSI/BICSI 002 6.6.4.3), exact bay sequences matching every A-601 tile address (`D05..AF05`, `D10..AG10`, `D14..AF14`, `D19..AG19`, `D23..AF23`, `D28..AG28`), exact overall lengths (`18,000 mm` Row B per `A-601` Detail 5; `18,400 mm` Row F per `A-101`), and facing rotations about footprint centres (`SOUTH = 0 rad` for Rows A/C/E, `NORTH = π rad` for Rows B/D/F).
+- **CRAHs (`22 × IfcUnitaryEquipment / AIRHANDLER`, `Pset_DCM_CRAH`)**: `4` perimeter units along the south wall (`CRAH-01..04` at `B01, P01, AC01, AQ01`, `1200 × 900 × 2000 mm`, facing `NORTH`, `100 kW`) + `18` in-row units (`CRAH-A01..F03`, `600 × 1200 × 2000 mm`, `50 kW`).
+- **PDUs (`6 × IfcElectricDistributionBoard / DISTRIBUTIONBOARD`, `Pset_DCM_PDU`)**: `PDU-01..06` (`762 × 813 × 1959 mm`, `225 kVA`, `1800 mm` east of each row's east end and flush with the row's front face, matching `AJ05, AK10, AJ14, AK19, AJ23, AK28` and the `4238 mm` Row F east margin on `A-101`).
+- **Cold-Aisle Containment (`12 × IfcBuildingElementProxy / USERDEFINED`, `Pset_DCM_Containment`)**: `CAC-BC` (`Y = 7200`) and `CAC-DE` (`Y = 12,600`), each with `2` roof panels (`X = 1800..10,200` and `11,400..19,800`, `1400 mm` wide × `55.5 mm` thick, `Z = 2000..2055.5 mm`) and `4` flush-outside end doors (`60 × 1400 × 2055.5 mm`, `Z = 0..2055.5 mm`).
+- **Sprinklers (`79 × IfcFireSuppressionTerminal / SPRINKLER`, `Pset_DCM_Sprinkler`)**: `63` ceiling heads on the `3000 × 3000 mm` grid (`Z = 3575..3600 mm`) with the two column-conflicted heads relocated clear of Columns B2/C2 (`(16435, 16500)` and `(25500, 16435)` per `F-101`), plus `16` in-aisle heads (`Z = 1890..2000 mm`) beneath `CAC-BC` and `CAC-DE`.
 
 ---
 
-### Optimized Overhead MEP Routing & Verification Results
-All three services route 100% overhead from the west-wall service entry (`X = 0, Y = 9,900 mm`) along the three `1,800 mm`-wide hot aisles (`A/B`, `C/D`, `E/F`), eliminating column/containment conflicts and achieving a planar non-crossing Tray/Busway layout at the topological lower bound:
+### 2. Coordinated 3D MEP Routing & Optimization (`203.637 m` Combined Length)
+Because the overhead pathway band is `515 mm` tall (`+2600..+3115 mm`) while Tray (`127 mm`) + Busway (`147 mm`) + `300 mm` separation requires `574 mm > 515 mm`, routing both services overhead from the common west-wall entry `(0, 9900)` cannot maintain `300 mm` vertical separation at entry or crossings. Per `A-602` (`PERMITTED ZONE: OVERHEAD OR PLENUM` for all three services), the services are tier-coordinated across the overhead and under-floor pathway zones using flush butt-joined axis-aligned segments (`0.0 mm` overlap, `0.0 mm` solid-to-solid gap) in a paired hot-aisle comb topology (`Y = 4800, 9900, 15000 mm`, within `1800 mm` of every row centreline):
 
-| Service | IFC Class / ObjectType | Section (mm) | Elevation Band `Z` (mm) | Segments | Connected | Overhead Length | Under-Floor Length |
-|---|---|---|---|---:|---|---:|---:|
-| **CT-1 (Telecom)** | `IfcCableCarrierSegment` / `CableTray` | `683 W × 127 H` | `[2,620.0, 2,747.0]` | 4 | 4/4 (58.5 mm to entry) | **58.46 m** | 0.00 m |
-| **BW-1 (Power)** | `IfcCableSegment` / `Busway` | `126 W × 147 H` | `[2,620.0, 2,767.0]` | 5 | 5/5 (287.0 mm to entry) | **65.14 m** | 0.00 m |
-| **CHW-1 (Chilled Water)** | `IfcPipeSegment` / `ChilledWaterPipe` | `DN100` (`114.3` + `2×25.4` insul = **`165.1 OD`**) | `[2,822.45, 2,987.55]` (`Z_ctr = 2,905`) | 9 | 9/9 (0.0 mm to entry) | **74.87 m** | 0.00 m |
-| **Total** | | | | **18** | **100%** | **198.47 m** | **0.00 m** |
+| Service | IFC4 Class / PredefinedType | Section (`mm`) | Zone & Centreline `Z` | `Z` Envelope (`mm`) | Segments | Length (`m`) | Min Row Coverage (Length / Racks) |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
+| **Power Busway (`BW-1`)** | `IfcCableSegment` / `BUSBARSEGMENT` | `128 W × 147 H` | Overhead, `+2720` | `[+2646.5, +2793.5]` | 5 | **59.922** | 87.0% / 85.0% |
+| **Telecom Cable Tray (`CT-1`)** | `IfcCableCarrierSegment` / `CABLETRAYSEGMENT` | `683 W × 127 H` | Under-floor, `-150` | `[-213.5, -86.5]` | 5 | **59.367** | 88.3% / 85.0% |
+| **Chilled Water (`CHW-1`)** | `IfcPipeSegment` / `RIGIDSEGMENT` | `Ø 168.3` (DN100 + 25.4 insul., ASTM C585) | Under-floor, `-480` | `[-564.15, -395.85]` | 6 | **84.348** | 87.1% / 85.0% |
+| **Total (All 3 Services)** | — | — | **Overhead `59.922 m` / Under-floor `143.715 m` / Clear-height `0.000 m`** | — | **16** | **203.637** | **≥ 87.0% / ≥ 85.0%** |
 
-#### Gate & Code-Compliance Verification (measured directly on `ifcopenshell.geom` 3D solids)
-- **Schema Gate (`ifcopenshell.validate(..., express_rules=True)`)**: **0 errors, 0 warnings**; deterministic output verified (`IDENTICAL` across repeated runs excluding `FILE_NAME` timestamp).
-- **Clash Gate (all 429 products, all-pairs 3D solid check)**: **0 hard clashes (`> 2.0 mm`)** and **0 micro-overlaps (`> 0.1 mm`)**, including same-service segment joints and `25.4 mm` CHW pipe insulation.
-- **Row Coverage (`≥ 80%` along row within `2,500 mm` across row)**:
-  - `CT-1`: A `84.6%`, B `81.8%`, C `96.2%`, D `94.0%`, E `85.8%`, F `81.0%`
-  - `BW-1`: A `85.8%`, B `82.8%`, C `86.0%`, D `84.0%`, E `95.0%`, F `89.4%`
-  - `CHW-1`: A `95.8%`, B `82.4%`, C `92.6%`, D `89.6%`, E `86.6%`, F `82.0%`
-- **CRAH Reach (`≤ 2,500 mm` to all 22 CRAHs)**: Maximum distance across all 4 perimeter and 18 in-row CRAHs is **`1,500.0 mm` (2D XY)**, **`1,710.7 mm` (3D to top)**, and **`2,360.5 mm` (3D to centroid)**.
-- **Headroom (`≥ 2,600 mm`)**: Minimum overhead service bottom = **`2,620.0 mm`** (all overhead elements including supports/taps `≥ 2,600.0 mm`).
-- **Sprinkler Clearances (`≥ 460 mm` standoff & `450 mm` NFPA 13 obstruction rule)**: Minimum vertical clearance from ceiling sprinkler deflectors (`3,574.6 mm`) to highest overhead service top (`CHW-1` at `2,987.55 mm`) = **`587.05 mm`** (`+127.05 mm` margin); all pathway widths `≤ 683 mm < 1,200 mm`.
-- **Tray–Busway Separation (`≥ 300 mm` on ≥ 1 axis per ANSI/TIA-569-E)**: Achieved minimum separation = **`337.0 mm`** (`+37.0 mm` margin).
-- **PDU Dedicated Electrical Space (`1,800 mm` above PDUs per NEC 110.26(E))**: **0 violations**; CHW stays south of `PDU-01` along `Y = 1,800 mm` with minimum XY clearance **`517.5 mm`** to every PDU footprint.
-- **Diagnostics**: 50 `BuswaySupport` proxies (max spacing **`1,445.5 mm ≤ 1,500 mm`** per NEMA BU 1.1 / `E-101`), 43 `TraySupport` proxies, 42 `PipeHanger` proxies, plus 6 `BuswayTap`, 6 `TrayDrop`, and 4 `CHWTermination` proxies, all clash-free and within `[2,600, 2,988] mm`.
+---
+
+### 3. Mechanical Gate & Compliance Verification Summary
+All checks were verified directly on the tessellated 3D IFC4 geometry (`ifcopenshell.geom`) and via `inspect_deliverables`:
+- **Schema Gate**: `ifcopenshell.validate(..., express_rules=True)` → **`0` issues**, **`0` geometry errors**, valid `IFC4` millimetre model, 100% deterministic across repeated runs (~2.9 s runtime).
+- **Clash Gate**: All-pairs 3D AABB check across all 270 solid products → **`0` hard clashes** (`0.000 mm` max overlap); minimum 2D plan clearance from any MEP segment to any structural column = **`858.5 mm`**.
+- **Connectivity Gate**: Each service forms strictly **1 connected component** with **`0.00 mm`** entry offset at `(0, 9900)`; all 6 rows covered `≥ 87.0%` by length (`≥ 85.0%` by rack count) within `1800 mm ≤ 2500 mm`; `CHW-1` reaches all 22 CRAHs (all 18 in-row + all 4 perimeter `CRAH-01..04`) within **`1831.1 mm` 2D** and **`2354.4 mm` 3D-to-center** (`≤ 2500 mm`).
+- **Code Compliance Margins**:
+  - **Headroom (`≥ 2600 mm`)**: Overhead `BW-1` bottom = **`2646.5 mm`** (`+46.5 mm` margin); `0 m` in `[0, 2600]`.
+  - **Sprinkler Clearance (`≥ 460 mm` + `450 mm` NFPA 13 obstruction zone)**: Overhead `BW-1` top = `2793.5 mm` → **`781.5 mm`** clear below all 63 ceiling deflectors (`+3575 mm`, `+321.5 mm` margin); max overhead run width = `128 mm ≤ 1200 mm`.
+  - **Tray–Busway Separation (`≥ 300 mm` on ≥ 1 axis)**: **`2733.0 mm`** clear vertical separation everywhere (`9.1×` required).
+  - **PDU Dedicated Space (`1800 mm` above PDU top `+1959..+3759 mm`)**: `CHW-1` routed in under-floor plenum (`Z = -480 mm`, `2439 mm` below PDU top) and **`≥ 815.8 mm`** clear in 2D plan of all 6 PDUs.
+  - **Under-Floor Clearances**: `CT-1` top at `-86.5 mm` (`51.5 mm ≥ 20 mm` below panel underside `-35 mm`); `CHW-1` top at `-395.85 mm` (`182.35 mm` below `CT-1`, `335.85 mm` above structural slab `-900 mm`).

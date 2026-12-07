@@ -12,18 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""HU-Diamond-Pareto: Physical-Engineering Multi-Phase Harness for PLE-Bench.
+"""HU-Diamond-Pareto v2: Multimodal Physical-Engineering Harness for PLE-Bench.
 
 Combines:
-1. Zero-token container & library reconnaissance (`engineering_inspector.py`).
+1. Zero-token container & library reconnaissance + pure-stdlib multimodal PNG
+   vision (`view_image` with lossless pixel/normalized crop, zoom, and in-memory
+   `pymupdf` PDF sheet rendering) + automatic image aging hygiene (`<= 6` turns)
+   to preserve prefix caching and keep per-task USD cost on the Pareto frontier.
 2. Dynamic high-capacity MCP router (`mcp_router.py`) supporting >500 KB tool
    catalogs via IDF search + concurrent batch calls (`mcp_batch`).
 3. Chief Engineer + Mathematical Optimizer (`O' -> 1`) preserving Gemini 4
-   `extra_content` (`thought_signature`), Claude prompt-cache markers, and
-   adaptive reasoning effort (`low` on micro-tasks/compaction/wrap-ups, `high`
-   on physical derivation, optimization, and adversarial verification).
-4. Deterministic deliverable telemetry (`inspect_deliverables`) + Fresh-Context
-   Independent Verifier (`G = 1` hard-constraint gate) with targeted fix loops.
+   `extra_content` (`thought_signature`), Claude prompt-cache markers,
+   Plan-Keeper post-compaction deliverable & clause pinning, and adaptive
+   reasoning effort (`low` on micro-tasks/compaction/wrap-ups, `high`/`max` on
+   physical derivation, optimization, and adversarial verification).
+4. Deterministic 3D BIM/CAD deliverable telemetry (`inspect_deliverables`:
+   `IFC4` EXPRESS schema + 3D AABB clash gate, `DXF` entity/layer check,
+   `constraint_register` `G = 1` row hygiene) + Fresh-Context Independent
+   Verifier with targeted fix loops.
 """
 
 from __future__ import annotations
@@ -72,6 +78,16 @@ UNSUPPORTED = re.compile(
     r" (allowed|permitted)|extra (inputs|fields)|unexpected",
     re.I,
 )
+VISION_UNSUPPORTED_RE = re.compile(
+    r"image_url|input_image|vision|multimodal|image.{0,40}not"
+    r" (supported|allowed)|does not support.{0,40}image",
+    re.I,
+)
+DELIVERABLE_PATH_RE = re.compile(
+    r"(?:`|\b)((?:/app|/filesystem|output|submission)[^\s`\"',;<>()]*?"
+    r"\.(?:zip|ifc|xlsx|csv|docx|pdf|dxf|py|md|json))(?:`|\b)",
+    re.I,
+)
 
 CALL_FIELDS = {"index", "id", "type", "function"}
 FUNCTION_FIELDS = {"name", "arguments"}
@@ -95,6 +111,7 @@ BAD_REQUEST_CODES = frozenset({
 
 TOOL_RESULT_CHARS = 30_000
 KEEP_RECENT_RESULTS = 12
+IMAGE_RETENTION_ROUNDS = 6
 FINISH_MARGIN_SEC = 180
 VERIFY_RESERVE_SHARE = 0.22
 MIN_VERIFY_SEC = 210
@@ -106,40 +123,56 @@ CONTEXT_MARGIN = 1024
 ENGINEER_SYSTEM = """You are a Principal Physical, Structural, Mechanical, Civil, and Electrical Engineer working inside an isolated Linux container (no internet access). `bash` starts in `{workdir}`.{mcp_section}{recon_section}
 
 ## Engineering Execution & Optimization Protocol
-1. **Complete Discovery & Cross-Document Audit First**: Inspect all relevant input files (drawings, PDFs, spreadsheets, CAD/IFC/DXF, JSON/YAML specs, lab test reports, monitoring logs, RFIs, submittal/verification registers) and any task MCP application records (`emails`, `sheets`, `tickets`, `docs`, `calendar`) before locking your design. Explicitly check for and document inter-document discrepancies: drawing revision-block dates vs. cited dates, superseded/cancelled specs, laboratory index values (e.g., LL/PI/moisture) vs. geotechnical summary ranges, routing of field/monitoring records, and upstream schedule hold-points across coupled building blocks or phases.
-2. **Exact Units & Numerical Precision**: Never compute by hand. Write modular Python scripts under `/tmp/hu_work` for all physics, code equations (ASCE/IBC/ACI/AISC/NEC/ASHRAE/UFC), life-cycle cost, hydraulics, heat transfer, structural loads, and geometry. Track SI vs US Customary units explicitly (`kip`, `psf`, `ksi`, `ft`, `in`, `AWG`/`kcmil`, `kVA`, `gpm`, `Pa`, `kN`, `MPa`).
-3. **100% Hard-Constraint Feasibility & Clause Register Completeness**:
-   - Every hard safety, code, clearance/clash, schema, and deliverable-path constraint must hold simultaneously. Leave a clean numerical safety margin (`>= 1e-5` relative margin) on continuous inequalities so rounding never triggers a boundary violation.
-   - Whenever a task asks for a `constraint_register` (CSV or XLSX), exhaustively register EVERY governing code/project clause across EVERY constraint family (structural, thermal, electrical, hydraulic, geometric, procurement, documentation) while citing ONLY active/governing documents (never superseded ones), at most one document and <=3 clauses per row, and ensuring every number in a row matches the cited clause exactly.
-   - Re-derive governing scenario IDs (`S01`..`S10`, etc.) and demand/capacity ratios directly from your final numerical solver output so summary sheets never drift from your final design.
-4. **Mathematical Optimization of Design Objectives**: When multiple valid designs exist and an objective is evaluated (minimum cost, NPV/LCC, steel/deck weight, cable/conduit size, pier/footing volume, routing length/bends, pressure loss, flush duration/water), DO NOT stop at a naive feasible design. Use `scipy.optimize` (`milp`, `linprog`, `minimize`), discrete catalog search, or dynamic programming in Python to find the certified optimal feasible solution.
+1. **Complete Discovery, Multimodal Sheet Inspection & Cross-Document Audit First**:
+   - Inspect all relevant input files (drawings, PDFs, spreadsheets, CAD/IFC/DXF, JSON/YAML specs, lab test reports, monitoring logs, RFIs, submittal/verification registers) and ALL task MCP application channels (`emails` across ALL folders including Sent/Archive/Drafts, `wiki` pages, `nextcloud`/files, `openproject` work packages & comments, `calendar`, `sql` tables—always inspect table schemas before querying) before locking your design.
+   - **Multimodal Drawing Inspection (`view_image`)**: Whenever the workspace contains `.png`/`.jpg` drawing sheets, figures, or graphical/scanned `.pdf` sheets (plan views, building sections, schedules, one-line diagrams, redline markups, title/revision blocks), ALWAYS call `view_image` directly to inspect them visually! First view the full sheet, then call `view_image` with `crop_box=[x1, y1, x2, y2]` to zoom into schedules, notes, callouts, revision blocks, and grid dimensions so every number, elevation, tag, and Pset name is read verbatim—never approximate text with ASCII/pixel heuristics.
+   - Explicitly check for and document inter-document & physical discrepancies: drawing revision-block dates vs. cited dates, title-block checker/designer/seal mismatches, superseded/withdrawn/cancelled specs or transmittals, laboratory index values vs. summary ranges, equipment/schedule defects (undersized raceways, wrong luminaire counts, expired certifications, unapproved communications transports, missing permits/inspections, or station-service/protection topology conflicts), and upstream schedule hold-points.
+2. **Exact Units & Numerical Precision**: Never compute by hand. Write modular Python scripts under `/tmp/hu_work` for all physics, code equations (ASCE/IBC/ACI/AISC/NEC/NFPA/ASHRAE/UFC/UFGS), life-cycle cost, hydraulics, heat transfer, structural loads, and 3D geometry. Track SI vs US Customary units explicitly (`kip`, `psf`, `ksi`, `ft`, `in`, `AWG`/`kcmil`, `kVA`, `gpm`, `Pa`, `kN`, `MPa`, `mm`, `m`).
+3. **100% Hard-Constraint Feasibility (`G = 1`), 3D Clash-Free BIM & Atomic Clause Registers**:
+   - Every hard safety, code, 3D clearance/clash, connectivity, schema, and deliverable-path constraint must hold simultaneously (`>= 1e-5` relative safety margin on continuous inequalities).
+   - For 3D BIM/IFC tasks (`ifcopenshell`): read every note, table, elevation, and required `Ifc*` class / `PredefinedType` / `ObjectType` / `Pset_*` name from the drawings with `view_image`; follow the drawing's exact IFC class mapping and spatial containment (`IfcSpace` with `PredefinedType="INTERNAL"` vs `IfcBuildingStorey`, `IfcCovering(PredefinedType="FLOORING")` vs `IfcSlab`, and `PredefinedType="USERDEFINED"` whenever `ObjectType` is set on custom proxies) without inventing unrequested perimeter shell walls/slabs or extra proxy boxes that overlap equipment; originate every routed service network directly at its marked service-entry coordinates (`0 mm` plan offset at the entry point, using vertical Z-tier separation or an immediate post-entry jog to maintain inter-service clearance); enforce millimetre vs. metre placement conventions and 2D profile coordinates; verify `ifcopenshell.validate.validate(..., express_rules=True)` with `0` issues; and run an explicit all-pairs 3D bounding-box/mesh clash & connectivity solver so zero solids overlap (`<= 0 mm` clash), every row/unit is served within tolerance, and headroom/sprinkler/PDU clearances hold everywhere.
+   - Whenever a task asks for a `constraint_register` or `Register` sheet (CSV or XLSX), exhaustively register EVERY governing requirement family (missing a governing hard family zeroes objective credit `G = 0`!), while obeying strict row hygiene: cite ONLY active/governing documents (NEVER superseded/withdrawn/cancelled or out-of-scope agency docs), keep **1 atomic requirement per row** (`<= 1` document, `<= 2` clauses, and `<= 6` numbers per row—split multi-gage or multi-parameter tables into separate rows!), and ensure every number in a row appears verbatim in the cited clause.
+   - For specification editing tasks (e.g., UFGS `.docx`), ALWAYS start from and preserve the furnished guide specification paragraphs/structure, editing choices/brackets/tables cleanly without over-specifying beyond FAR/criteria minimums, and log every furnished-design defect and fix on `Findings`.
+   - Re-derive `governing_scenario` IDs (`S01`..`S10`, etc.) and demand/capacity ratios directly from your final solver output so summary tables never drift from your final design.
+4. **Mathematical Optimization of Design Objectives (`O' -> 1`)**: When multiple valid designs exist and an objective is evaluated (minimum cost, NPV/LCC, steel/deck weight, cable/conduit size, pier/footing volume, 3D route length, amendment/bundle/delay cost, flush duration/water), DO NOT stop at a naive feasible design. Use `scipy.optimize` (`milp`, `linprog`, `minimize`), discrete catalog search, or shortest-path/Steiner routing in Python to find the certified optimal feasible solution.
 5. **Early Complete Deliverable & Modular Script Discipline (CRITICAL)**:
-   - **Early Complete Deliverable**: As soon as your core calculations/optimization converge (always within your first ~25 tool calls), write a FIRST COMPLETE, valid version of every requested deliverable (e.g., `output/submission.zip`, `.docx`, `.ifc`, `.xlsx`, `.py`) to its exact target path on disk, then refine and overwrite it in place! Never leave `output/` empty while running endless sensitivity scripts.
-   - **Modular Packaging Scripts**: Keep each Python generator script focused and modular (`< 300` lines per file: e.g., one script for CSV/XLSX tables, one for DXF/PDF/DOCX, one for `submission.zip` packaging) so you never exhaust your single-turn output token budget before emitting a tool call.
-   - Write deliverables ONLY to the exact paths, filenames, and formats requested (watch `{workdir}` so relative paths never duplicate prefixes like `/filesystem/filesystem/...`), keep scratch files strictly in `/tmp/hu_work`, never use symlinks for deliverables, and call `inspect_deliverables` before finishing to verify zero `NaN`/`Inf`/`#REF!` errors and valid headers.
+   - **Early Complete Deliverable**: As soon as your core calculations/optimization converge (always within your first ~25 tool calls), write a FIRST COMPLETE, valid version of every requested deliverable (`output/submission.zip`, `.docx`, `.ifc`, `.xlsx`, `.py`) to its exact target path on disk, then refine and overwrite it in place! Never leave `output/` empty.
+   - **Modular Packaging Scripts**: Keep each Python generator script focused and modular (`< 300` lines per file) so you never exhaust your single-turn output token budget before emitting a tool call.
+   - Write deliverables ONLY to the exact paths, filenames, and formats requested (watch `{workdir}` so relative paths never duplicate prefixes like `/filesystem/filesystem/...`), keep scratch files strictly in `/tmp/hu_work`, never use symlinks for deliverables, and call `inspect_deliverables` before finishing to verify zero `NaN`/`Inf`/`#REF!` errors, valid `IFC4`/`DXF`/`OOXML` telemetry, zero 3D clashes, and clean register hygiene.
 6. **Executive Final Answer**: You have roughly {minutes} minutes total. When finished, reply WITHOUT calling any tool: provide a clear, structured summary listing every deliverable path, MCP actions taken, governing engineering calculations with units, cross-document discrepancies/hold-points found, constraint margins, and optimized objective values (graders evaluate your final message alongside your files)."""
 
 VERIFIER_SYSTEM = """You are an Independent Peer-Review Engineer auditing deliverables in a Linux container (`bash` starts in `{workdir}`).
-You have read-only inspection tools (`bash`, `read_file`, `inspect_deliverables`{mcp_note}). DO NOT create, modify, or delete any deliverable file, and DO NOT call mutating MCP tools (only read/list/get MCP tools if checking application state; use `/tmp/hu_verify` if you run Python verification scripts and clean nothing in deliverable paths).
+You have read-only inspection tools (`bash`, `read_file`, `view_image`, `inspect_deliverables`{mcp_note}). DO NOT create, modify, or delete any deliverable file, and DO NOT call mutating MCP tools (only read/list/get MCP tools if checking application state; use `/tmp/hu_verify` if you run Python verification scripts and touch nothing in deliverable paths).
 
 Audit strictly against the original task instruction:
-1. **Path, Format & Schema Integrity**: Does every requested deliverable exist as a regular non-empty file at the exact required path (and inside `.zip` archives with the exact internal layout), free of `NaN`, `Inf`, `#REF!`, `#DIV/0!`, syntax errors, or missing columns/sections? If MCP updates/replies were required, were they actually recorded in the MCP app?
-2. **Independent Physics, Cross-Document Discrepancies & Register Audit**:
-   - Recompute key governing loads, safety factors, voltage drops, ampacities, settlements, clearances/clashes, hydraulic/thermal balances, or financial totals in Python, and verify that reported `governing_scenario` IDs and demand values match the re-derived numbers!
-   - For review/verification memos, check whether subtle cross-document conflicts were caught (drawing revision dates vs. calc citations, lab test sheets vs. report ranges, misrouted field logs, schedule hold-points on adjacent/coupled blocks).
-   - If a `constraint_register` is part of the deliverable, verify that ALL governing constraint families are registered (missing a governing family forfeits credit!) and zero rows cite superseded documents or wrong clause numbers.
-3. **Optimality Check**: If the task scores an engineering objective (cost, weight, cable size, routing length, LCC), check whether the solution actually optimized the objective or left obvious feasible improvements on the table.
+1. **Path, Format, 3D BIM & Schema Integrity**: Does every requested deliverable exist as a regular non-empty file at the exact required path (and inside `.zip` archives with the exact internal layout), free of `NaN`, `Inf`, `#REF!`, `#DIV/0!`, syntax errors, `IFC4` EXPRESS schema errors, 3D hard clashes (`> 2 mm` across all solids including any shell/support elements), `IfcSpace` spatial-containment omissions, service-entry origin offsets (`> 0 mm` from marked entry coordinates), or missing columns/sections/JSON blocks? If MCP updates/work-packages/replies were required, were they actually recorded in the MCP app with accurate content?
+2. **Visual Sheet Reconciliation, Independent Physics & Cross-Document Audit**:
+   - If the workspace has `.png`/`.jpg` drawings or graphical `.pdf` sheets, use `view_image` (with `crop_box` on schedules/notes/markups/title blocks) to verify that the engineer did not misread a dimension, elevation, equipment count, markup ID, title-block seal/initials defect, or Pset property!
+   - Recompute key governing loads, safety factors, voltage drops, fault currents, luminaire photometrics/LPD, settlements, 3D clearances/connectivity, hydraulic/thermal balances, or financial/ledger totals in Python, and verify that reported `governing_scenario` IDs and demand values match the re-derived numbers.
+   - For interconnection/PTO, submittal, or EOR review tasks, verify every subtle regulatory/standard trap (e.g., whether an equipment listing expired or lacks a required certification, whether communications transport/telemetry or witness-test conditions violate a clause of the governing standard or ISA, whether drawing markups are void/unauthorized, or whether adjacent hold-points block approval—never rubber-stamp "cleared" if a governing standard clause is violated, and never invent out-of-scope holds!).
+   - If a `constraint_register` / `Register` is part of the deliverable, verify `G = 1` completeness and hygiene: ALL governing constraint families are registered, ZERO rows cite superseded/withdrawn/non-governing documents, each row cites `<= 1` document and `<= 3` clauses with `<= 8` numbers, and every number matches the cited clause verbatim.
+3. **Optimality Check (`O'`)**: If the task scores an engineering objective (cost, weight, cable size, 3D routing length, LCC, over-specification penalty), check whether the solution genuinely optimized the objective without violating any hard constraint.
 
 If everything is accurate, complete, feasible, and well-optimized, reply with the single word:
 PASS
 
-Otherwise, reply with a concise numbered list of concrete defects, exact file paths/cells/equations affected, and how to fix them."""
+Otherwise, reply with a concise numbered list of concrete defects, exact file paths/cells/equations/clauses affected, and how to fix them."""
 
 SUMMARY_PROMPT = """Context compaction checkpoint: summarize everything essential so work continues seamlessly without earlier turns:
-1. Exact task requirements, deliverable paths/formats, and hard constraints/objectives.
-2. Key inputs, formulas, parameters, and MCP records discovered.
-3. Every file or MCP state created/modified so far (exact paths and current state).
-4. Verified numbers/decisions so far and exact remaining steps."""
+1. Exact task requirements, deliverable paths/formats, and ALL hard constraints, register rules, and optimization objectives.
+2. Exact dimensions, elevations, schedules, equipment tags, and notes extracted from visual drawings (`view_image`), PDFs, CAD/IFC models, and MCP apps.
+3. Every file or MCP state created/modified so far (exact paths, zip members, and current verification status).
+4. Verified governing numbers/decisions so far and exact remaining steps."""
+
+
+def extract_deliverable_anchors(instruction: str) -> list[str]:
+  """Extracts explicit deliverable paths mentioned in the task instruction."""
+  seen: list[str] = []
+  for match in DELIVERABLE_PATH_RE.finditer(instruction or ""):
+    candidate = match.group(1).strip(".,:;)")
+    if candidate and candidate not in seen:
+      seen.append(candidate)
+  return seen[:16]
 
 
 def make_openai_client() -> openai.AsyncOpenAI:
@@ -185,6 +218,43 @@ def make_tool_spec(
   }
 
 
+VIEW_IMAGE_TOOL = make_tool_spec(
+    "view_image",
+    "Visually inspect up to 4 engineering drawing images (`.png`, `.jpg`, "
+    "`.webp`) or rendered `.pdf` pages from the task container using native "
+    "multimodal vision. Use `crop_box=[x1, y1, x2, y2]` (either pixel "
+    "coordinates or normalized `0.0..1.0` fractions) to zoom into schedules, "
+    "notes, callouts, title/revision blocks, or dense plan regions at sharp "
+    "resolution without needing PIL or OCR.",
+    ["paths"],
+    paths={
+        "type": "array",
+        "items": {"type": "string"},
+        "description": "Up to 4 container paths to `.png`/`.jpg`/`.webp`/`.pdf` files.",
+    },
+    crop_box={
+        "type": "array",
+        "items": {"type": "number"},
+        "description": (
+            "Optional `[x1, y1, x2, y2]` sub-region to crop and magnify "
+            "(either pixel coords like `[150, 80, 950, 520]` or normalized "
+            "`[0.0, 0.0, 0.5, 0.5]`)."
+        ),
+    },
+    page={
+        "type": "integer",
+        "description": "1-based page number when viewing a `.pdf` file (default 1).",
+    },
+    dpi={
+        "type": "integer",
+        "description": "Render DPI for `.pdf` pages (default 160, max 300).",
+    },
+    zoom={
+        "type": "integer",
+        "description": "Optional integer pixel zoom `1..3` for small `.png` crops.",
+    },
+)
+
 CORE_WRITE_TOOLS = [
     make_tool_spec(
         "bash",
@@ -199,10 +269,12 @@ CORE_WRITE_TOOLS = [
     ),
     make_tool_spec(
         "read_file",
-        "Read a UTF-8 text file from the task container.",
+        "Read a UTF-8 text file from the task container (for `.png`/`.jpg` or "
+        "visual `.pdf` drawings, call `view_image` instead).",
         ["path"],
         path={"type": "string"},
     ),
+    VIEW_IMAGE_TOOL,
     make_tool_spec(
         "write_file",
         "Create or overwrite a file in the task container (creates parent dirs).",
@@ -224,8 +296,9 @@ CORE_WRITE_TOOLS = [
         "inspect_deliverables",
         "Deterministically validate deliverable files/folders in memory (checks "
         "existence, symlinks, byte size, ZIP CRC & inner files, CSV/XLSX NaN or "
-        "Excel errors, JSON/Python syntax, PDF/DOCX/IFC headers) without creating "
-        "any temporary files.",
+        "Excel errors, `constraint_register` hygiene, JSON/Python syntax, "
+        "PDF/DOCX headers, DXF entities, and `IFC4` EXPRESS schema + 3D AABB "
+        "clash telemetry) without leaving any temporary files.",
         ["paths"],
         paths={
             "type": "array",
@@ -238,7 +311,8 @@ CORE_WRITE_TOOLS = [
 CORE_READ_ONLY_TOOLS = [
     CORE_WRITE_TOOLS[0],  # bash
     CORE_WRITE_TOOLS[1],  # read_file
-    CORE_WRITE_TOOLS[4],  # inspect_deliverables
+    VIEW_IMAGE_TOOL,      # view_image
+    CORE_WRITE_TOOLS[5],  # inspect_deliverables
 ]
 
 
@@ -340,13 +414,22 @@ def filter_unsigned_thinking(message: dict[str, Any]) -> dict[str, Any]:
   return message
 
 
+def clean_wire_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+  """Strips internal `_hu_*` bookkeeping keys before sending to OpenAI/LiteLLM."""
+  return [
+      {k: v for k, v in m.items() if not k.startswith("_hu_")}
+      for m in messages
+  ]
+
+
 def mark_claude_cache(
     messages: list[dict[str, Any]], model_name: str
 ) -> list[dict[str, Any]]:
   """Adds ephemeral prompt-cache breakpoints on system & newest message for Claude."""
-  if "claude" not in model_name.lower() or not messages:
-    return messages
-  out = list(messages)
+  wire = clean_wire_messages(messages)
+  if "claude" not in model_name.lower() or not wire:
+    return wire
+  out = list(wire)
   for idx in {0, len(out) - 1}:
     msg = out[idx]
     content = msg.get("content")
@@ -365,9 +448,9 @@ def mark_claude_cache(
 
 
 def to_responses_input(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-  """Converts Chat Completions history to OpenAI Responses API items."""
+  """Converts Chat Completions history (including multimodal user views) to Responses API."""
   items: list[dict[str, Any]] = []
-  for msg in messages:
+  for msg in clean_wire_messages(messages):
     if msg["role"] == "tool":
       items.append({
           "type": "function_call_output",
@@ -375,7 +458,21 @@ def to_responses_input(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
           "output": msg["content"],
       })
     elif msg["role"] != "assistant":
-      items.append({"role": msg["role"], "content": msg["content"]})
+      content = msg.get("content")
+      if isinstance(content, list):
+        conv_parts: list[dict[str, Any]] = []
+        for part in content:
+          if not isinstance(part, dict):
+            continue
+          if part.get("type") == "text":
+            conv_parts.append({"type": "input_text", "text": part.get("text", "")})
+          elif part.get("type") == "image_url":
+            url = (part.get("image_url") or {}).get("url", "")
+            if url:
+              conv_parts.append({"type": "input_image", "image_url": url})
+        items.append({"role": msg["role"], "content": conv_parts})
+      else:
+        items.append({"role": msg["role"], "content": content})
     elif "output_items" in msg:
       calls = iter(msg.get("tool_calls") or [])
       for item in msg["output_items"]:
@@ -399,6 +496,47 @@ def to_responses_input(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "arguments": call["function"]["arguments"],
         })
   return items
+
+
+def purge_visual_messages(
+    messages: list[dict[str, Any]],
+    current_round: int,
+    max_age_rounds: int = IMAGE_RETENTION_ROUNDS,
+    force_all: bool = False,
+) -> int:
+  """Replaces aged base64 `image_url` payloads with lightweight text placeholders.
+
+  Preserves recent visual sheets (`<= max_age_rounds` old) so the model can finish
+  transcribing coordinates, then converts older base64 payloads into compact text
+  notes so long 150-turn runs don't re-bill megabytes of image tokens every turn.
+  """
+  purged = 0
+  for msg in messages:
+    content = msg.get("content")
+    if not isinstance(content, list):
+      continue
+    has_img = any(
+        isinstance(p, dict) and p.get("type") == "image_url" for p in content
+    )
+    if not has_img:
+      continue
+    born = int(msg.get("_hu_img_round", current_round))
+    if not force_all and (current_round - born) <= max_age_rounds:
+      continue
+    labels = [
+        str(p.get("text", "")).strip()
+        for p in content
+        if isinstance(p, dict) and p.get("type") == "text" and p.get("text")
+    ]
+    summary_line = "; ".join(labels) if labels else "drawing image(s)"
+    msg["content"] = (
+        f"[Visual sheet payload archived after {current_round - born} turns to "
+        f"save context ({summary_line}); call `view_image` again if you need to "
+        "re-inspect any region.]"
+    )
+    msg.pop("_hu_img_round", None)
+    purged += 1
+  return purged
 
 
 class StreamedReply:
@@ -544,7 +682,7 @@ def is_verifier_pass(verdict: str) -> bool:
 
 
 class DiamondHarness:
-  """Coordinates Recon, Engineering Optimization, Telemetry, and Verification."""
+  """Coordinates Recon, Multimodal Engineering Optimization, Telemetry, and Verification."""
 
   def __init__(
       self,
@@ -561,9 +699,13 @@ class DiamondHarness:
         and not os.environ.get("REASONING_EFFORT")
     )
     self.effort_enabled = True
+    self.vision_supported = True
     self.output_ceiling = int(os.environ.get("MAX_OUTPUT_TOKENS", "65536"))
     self.compact_threshold = int(os.environ.get("COMPACT_AT_TOKENS", "220000"))
     self.max_fix_rounds = int(os.environ.get("MAX_FIX_ROUNDS", "2"))
+    self.image_retention_rounds = int(
+        os.environ.get("IMAGE_RETENTION_ROUNDS", str(IMAGE_RETENTION_ROUNDS))
+    )
     self.context_window: int | None = None
     self.max_output = self.output_ceiling
     self.token_limit_param = "max_completion_tokens"
@@ -571,8 +713,12 @@ class DiamondHarness:
     self.finish_margin = FINISH_MARGIN_SEC
     self.tracked_paths: list[str] = []
     self.initial_files: set[str] = set()
+    self.deliverable_anchors: list[str] = extract_deliverable_anchors(
+        session.instruction
+    )
     self.is_micro_task: bool = False
     self._force_effort: str | None = None
+    self._pending_visual_blocks: list[dict[str, Any]] = []
 
   def resolve_path(self, path: str) -> str:
     """Resolves `path` against `session.workdir` and normalizes `..`/`.`."""
@@ -588,6 +734,30 @@ class DiamondHarness:
       return
     if norm not in self.tracked_paths:
       self.tracked_paths.append(norm)
+
+  def build_plan_keeper_pin(self) -> str:
+    """Builds a deterministic Plan-Keeper reminder pinned across compactions."""
+    lines = ["## Plan-Keeper Anchor (Pinned Deliverable & Gate Checklist)"]
+    if self.deliverable_anchors:
+      lines.append(
+          "- Target deliverable paths from original instruction: "
+          + ", ".join(f"`{p}`" for p in self.deliverable_anchors)
+      )
+    if self.tracked_paths:
+      lines.append(
+          "- Deliverables currently written on disk: "
+          + ", ".join(f"`{p}`" for p in self.tracked_paths[:16])
+      )
+    lines.append(
+        "- Mandatory `G = 1` & Quality Gates before finishing: (a) run "
+        "`inspect_deliverables` on every target deliverable and confirm `0` "
+        "warnings; (b) if a `constraint_register`/`Register` is required, verify "
+        "every governing requirement family is registered with `<= 1` active "
+        "document, `<= 2` clauses, and `<= 6` verbatim numbers per row (zero "
+        "superseded docs); (c) verify summary/governing-scenario tables match "
+        "final solver numbers."
+    )
+    return "\n".join(lines)
 
   def select_effort(self, phase: str, tool_choice: str) -> dict[str, str]:
     """Selects Pareto-optimal `reasoning_effort` for the current call."""
@@ -619,6 +789,9 @@ class DiamondHarness:
     self.initial_files = {
         str(f.get("path")) for f in recon_files if isinstance(f, dict) and f.get("path")
     }
+    for anchor in self.deliverable_anchors:
+      self.record_deliverable(anchor)
+
     self.is_micro_task = (
         len(self.session.instruction) < 600
         and len(self.initial_files) == 0
@@ -707,8 +880,10 @@ class DiamondHarness:
           {
               "role": "system",
               "content": VERIFIER_SYSTEM.format(
-                  workdir=self.session.workdir, mcp_note=mcp_note
+                  workdir=self.session.workdir,
+                  mcp_note=mcp_note,
               )
+              + recon_section
               + (mcp_prompt if not self.mcp_hub.direct_mode else ""),
           },
           {"role": "user", "content": verify_user},
@@ -745,8 +920,8 @@ class DiamondHarness:
           "role": "user",
           "content": (
               "An independent peer-review engineer audited your deliverables and "
-              f"found issues that could invalidate constraints or reduce optimality:\n\n"
-              f"{gap_report}{warn_report}\n\n"
+              "found issues that could invalidate hard constraints (`G = 0`) or "
+              f"reduce optimality:\n\n{gap_report}{warn_report}\n\n"
               "Fix every issue carefully, re-verify with `inspect_deliverables`, "
               "and reply with your complete updated executive summary."
           ),
@@ -794,6 +969,7 @@ class DiamondHarness:
     tool_rounds = 0
     prompt_tokens = 0
     self._force_effort = None
+    self._pending_visual_blocks.clear()
 
     while True:
       left = self.session.time_left()
@@ -879,6 +1055,19 @@ class DiamondHarness:
       self._force_effort = None
       head = ""
       tool_rounds += 1
+      self._pending_visual_blocks.clear()
+
+      # Pareto Cache & Image Hygiene: archive visual base64 payloads older than IMAGE_RETENTION_ROUNDS
+      purged_imgs = purge_visual_messages(
+          messages,
+          current_round=tool_rounds,
+          max_age_rounds=self.image_retention_rounds,
+      )
+      if purged_imgs:
+        await self.session.log(
+            f"archived {purged_imgs} aged visual sheet payload(s) for Pareto token hygiene"
+        )
+
       for call, args in zip(reply.calls.values(), parsed_args):
         if isinstance(args, dict):
           output = await self.dispatch_tool(
@@ -905,6 +1094,27 @@ class DiamondHarness:
             f"\n[Clock: {step_left_min}m left in {phase} phase | "
             f"{total_left_min}m total left]"
         )
+
+      # Inject multimodal user inspection turn right after tool outputs (100% provider-compatible!)
+      if self._pending_visual_blocks and self.vision_supported:
+        visual_parts = [
+            {
+                "type": "text",
+                "text": (
+                    "Visual inspection sheets requested via `view_image` "
+                    "(extract all dimensions, coordinates, elevations, tags, "
+                    "and notes directly; call `view_image` with `crop_box` to "
+                    "zoom into fine text or schedules):"
+                ),
+            },
+            *self._pending_visual_blocks,
+        ]
+        messages.append({
+            "role": "user",
+            "content": visual_parts,
+            "_hu_img_round": tool_rounds,
+        })
+        self._pending_visual_blocks.clear()
 
       if prompt_tokens > self.compact_at_limit():
         prompt_tokens = await self.compact_history(messages, tools, prompt_tokens)
@@ -1164,14 +1374,30 @@ class DiamondHarness:
 
   @staticmethod
   def estimate_tokens(messages: list[dict[str, Any]]) -> int:
-    """Roughly estimates prompt token count at 4 JSON chars per token."""
-    return (
-        sum(
-            len(json.dumps({k: v for k, v in m.items() if k != "output_items"}))
-            for m in messages
+    """Estimates prompt token count while pricing `image_url` blocks realistically (~1,100 tokens/image)."""
+    total = 0
+    for m in messages:
+      content = m.get("content")
+      if isinstance(content, list):
+        for part in content:
+          if not isinstance(part, dict):
+            continue
+          if part.get("type") == "image_url":
+            total += 1100
+          else:
+            total += len(json.dumps(part)) // 4
+      else:
+        total += (
+            len(
+                json.dumps({
+                    k: v
+                    for k, v in m.items()
+                    if k != "output_items" and not k.startswith("_hu_")
+                })
+            )
+            // 4
         )
-        // 4
-    )
+    return total
 
   def compute_output_limit(self, prompt_tokens: int) -> int:
     """Clamps `output_ceiling` to fit inside a learned `context_window`."""
@@ -1197,7 +1423,18 @@ class DiamondHarness:
       tools: list[dict[str, Any]],
       prompt_tokens: int,
   ) -> tuple[bool, int]:
-    """Adjusts request parameters or compacts context on an HTTP 400 error."""
+    """Adjusts request parameters, falls back on text-only models, or compacts context on HTTP 400."""
+    # Automatic graceful fallback if a strictly text-only model rejects `image_url`
+    if self.vision_supported and VISION_UNSUPPORTED_RE.search(error):
+      dropped = purge_visual_messages(messages, current_round=999999, force_all=True)
+      if dropped:
+        self.vision_supported = False
+        await self.session.log(
+            f"endpoint rejected multimodal image_url ({error[:160]}); "
+            f"converted {dropped} image block(s) to text-only fallback"
+        )
+        return True, self.estimate_tokens(messages)
+
     if CONTEXT_FULL.search(error):
       w_match, p_match = WINDOW_RE.search(error), PROMPT_RE.search(error)
       if w_match:
@@ -1274,8 +1511,9 @@ class DiamondHarness:
   def _cut_unread_results(self, messages: list[dict[str, Any]]) -> bool:
     """Clips oversized unread tool results as a last resort on context overflow."""
     unread = [
-        m for m in self._unread_tool_messages(messages)
-        if len(m["content"]) > 2 * UNREAD_KEEP
+        m
+        for m in self._unread_tool_messages(messages)
+        if isinstance(m.get("content"), str) and len(m["content"]) > 2 * UNREAD_KEEP
     ]
     if not unread:
       return False
@@ -1292,7 +1530,10 @@ class DiamondHarness:
       prompt_tokens: int,
       force: bool = False,
   ) -> int:
-    """Compacts read tool results first, then summarizes older turns if needed."""
+    """Purges old visual blocks & read tool outputs first, then summarizes with Plan-Keeper pin."""
+    purged_vis = purge_visual_messages(
+        messages, current_round=999999, force_all=True
+    )
     unread_ids = {id(m) for m in self._unread_tool_messages(messages)}
     tool_msgs = [(i, m) for i, m in enumerate(messages) if m["role"] == "tool"]
     candidates = tool_msgs if force else tool_msgs[:-KEEP_RECENT_RESULTS]
@@ -1301,15 +1542,17 @@ class DiamondHarness:
     for _, m in candidates:
       if force and self.context_window and size <= self.compact_at_limit():
         break
-      if len(m["content"]) > 600 and id(m) not in unread_ids:
+      if isinstance(m.get("content"), str) and len(m["content"]) > 600 and id(m) not in unread_ids:
         size -= (len(m["content"]) - 400) // 4
         m["content"] = (
             m["content"][:400]
             + "\n[... trimmed to save context; re-run tool if needed ...]"
         )
         cut_count += 1
-    if cut_count:
-      await self.session.log(f"compacted {cut_count} historical tool outputs")
+    if cut_count or purged_vis:
+      await self.session.log(
+          f"compacted {cut_count} historical tool outputs and {purged_vis} image blocks"
+      )
       est = self.estimate_tokens(messages)
       if not force or not self.context_window or est <= self.compact_at_limit():
         return est
@@ -1332,17 +1575,22 @@ class DiamondHarness:
       await self.report_usage(notes_reply, messages)
       notes_text = visible_text(notes_reply.text)
       if notes_reply.finish and notes_text:
+        plan_pin = self.build_plan_keeper_pin()
         messages[:] = (
             messages[:2]
             + [{
                 "role": "user",
                 "content": (
-                    "## Checkpoint Notes (earlier turns compacted)\n" + notes_text
+                    f"{plan_pin}\n\n"
+                    "## Checkpoint Notes (earlier turns compacted)\n"
+                    + notes_text
                 ),
             }]
             + messages[cut_idx:]
         )
-        await self.session.log(f"summarized {cut_idx - 2} earlier messages")
+        await self.session.log(
+            f"summarized {cut_idx - 2} earlier messages with Plan-Keeper pin"
+        )
     except (openai.OpenAIError, CutOff, asyncio.TimeoutError):
       pass
     return self.estimate_tokens(messages)
@@ -1377,6 +1625,8 @@ class DiamondHarness:
             await self._tool_read_file(str(args["path"])),
             TOOL_RESULT_CHARS,
         )
+      if name == "view_image":
+        return await self._tool_view_image(args)
       if name == "inspect_deliverables":
         raw_paths = args.get("paths")
         path_list = (
@@ -1414,6 +1664,42 @@ class DiamondHarness:
     except (KeyError, TypeError, ValueError, RuntimeError) as exc:
       return f"error: {type(exc).__name__}: {exc}"
 
+  async def _tool_view_image(self, args: dict[str, Any]) -> str:
+    if not self.vision_supported:
+      return (
+          "Multimodal `view_image` is disabled because the active model endpoint "
+          "is text-only; inspect files via `bash` with `python3` instead."
+      )
+    raw_paths = args.get("paths")
+    if isinstance(raw_paths, str):
+      paths = [raw_paths]
+    elif isinstance(raw_paths, list):
+      paths = [str(p) for p in raw_paths if p]
+    else:
+      return "error: `paths` must be a non-empty array of file paths"
+
+    raw_crop = args.get("crop_box")
+    crop_box: list[float] | None = None
+    if isinstance(raw_crop, list) and len(raw_crop) == 4:
+      crop_box = [float(v) for v in raw_crop]
+
+    page = int(args.get("page") or 1)
+    dpi = int(args.get("dpi") or 160)
+    zoom = int(args.get("zoom") or 1)
+    summary, blocks = await engineering_inspector.load_visual_blocks(
+        self.session,
+        paths=paths,
+        crop_box=crop_box,
+        page=page,
+        dpi=dpi,
+        zoom=zoom,
+    )
+    if blocks:
+      # Cap total queued images in a single turn to 8 image blocks (16 content items)
+      room = max(0, 16 - len(self._pending_visual_blocks))
+      self._pending_visual_blocks.extend(blocks[:room])
+    return summary
+
   async def _tool_bash(self, command: str, timeout_sec: int = 120) -> str:
     cap = int(self.session.limits.get("exec_timeout_sec") or 600)
     left = self.session.time_left()
@@ -1431,10 +1717,24 @@ class DiamondHarness:
   async def _tool_read_file(self, path: str) -> str:
     resolved = self.resolve_path(path)
     data = await self.session.read_file(resolved)
-    if b"\x00" in data[:8192]:
+    low = resolved.lower()
+    if low.endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")):
       return (
-          f"{path} is a binary file ({len(data)} bytes); inspect it via `bash` "
-          "with python3 (`openpyxl`, `pypdf`, `zipfile`, `ifcopenshell`, ...)."
+          f"{path} is an image drawing ({len(data)} bytes). Call `view_image` "
+          f'with `paths: ["{path}"]` (and optional `crop_box: [x1, y1, x2, y2]` '
+          "to zoom into schedules/notes/dimensions) to inspect it visually!"
+      )
+    if b"\x00" in data[:8192]:
+      pdf_hint = (
+          " If it contains visual drawings, scanned pages, or redline markups, "
+          f'also call `view_image(paths=["{path}"], page=1)` to inspect it visually!'
+          if low.endswith(".pdf")
+          else ""
+      )
+      return (
+          f"{path} is a binary file ({len(data)} bytes); inspect text/tables via "
+          "`bash` with python3 (`openpyxl`, `pypdf`/`pymupdf`, `zipfile`, "
+          f"`ifcopenshell`, `ezdxf`).{pdf_hint}"
       )
     return data.decode("utf-8", "replace") or "(empty file)"
 
@@ -1469,7 +1769,7 @@ async def solve(session: taskbridge.Session) -> str:
   """Entrypoint invoked per task WebSocket connection by `taskbridge.run`."""
   model = os.environ.get("MODEL_NAME", "")
   print(
-      f"hu-diamond-pareto: workdir={session.workdir} model={model} "
+      f"hu-diamond-pareto-v2: workdir={session.workdir} model={model} "
       f"mcp_servers={len(session.mcp_servers)}",
       file=sys.stderr,
       flush=True,

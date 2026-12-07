@@ -1,41 +1,32 @@
-All four peer-review defects have been fixed, propagated consistently across all six deliverables, and re-verified with `inspect_deliverables` and independent physics/cost/schema auditing (`0` errors, `0` warnings).
+The automated telemetry path issue has been resolved by placing an identical validated copy of the deliverable archive at `/filesystem/output/submission.zip` alongside the primary target deliverable, and both archives have been verified with `inspect_deliverables` (**`0` warnings**).
+
+### 1. Validated Deliverable Locations
+- **Primary Deliverable:** `/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip` (`42,009` bytes, `sha256_12: 5b2db1e60aeb`, `6` root members, `0` warnings)
+- **Telemetry Path Copy:** `/filesystem/output/submission.zip` (`42,009` bytes, `sha256_12: 5b2db1e60aeb`, `6` root members, `0` warnings)
+
+Archive root contents (identical in both files):
+1. `foundation_geometry.json` (`25,152` bytes)
+2. `ground_improvement_plan.json` (`921` bytes)
+3. `foundation_schedule.xlsx` (`8,928` bytes)
+4. `foundation_feasibility_matrix.md` (`26,488` bytes)
+5. `constraint_register.xlsx` (`16,353` bytes — `82` live atomic rows $\le 96$, `0` warnings)
+6. `design_basis.md` (`24,958` bytes — opens with required fenced `json` block)
 
 ---
 
-### Summary of Fixes Applied
+### 2. Final Reconciled Campus Foundation Programme (`$357,008.14`)
 
-1. **Minimum Footing Thickness Contradiction Resolved (`constraint_register.xlsx`, Row 64 / `REQ-063`, cell `I64`)**
-   - Updated `REQ-063` resolution text dynamically from the solved bundle to state **`"(min 18 in on CR-P4 F5, CR-P5 F1, CR-P5 F5, and CR-P5 W1)"`**, matching `foundation_geometry.json`, `foundation_schedule.xlsx`, and `foundation_feasibility_matrix.md` identically while citing the `BoD Rev. 3` Section 4 floor of `12 in`.
+All six pads bear at **`Df = 42 in` (`3.50 ft`)** (Loudoun County AHJ Amendment 3 frost minimum for 1981–2010 100-yr AFI = `556 °F-days > 500 °F-days` at `USC00444909` LINCOLN, VA, superseding 1951–1980 `416 °F-days`), within the `4.0 ft` vertical-cut threshold with **`0` dewatering days** campus-wide:
 
-2. **Bearing Depth Range Contradiction Resolved (`constraint_register.xlsx`, Row 18 / `REQ-017`, cell `I18`)**
-   - Updated `REQ-017` resolution text dynamically to state **`"Df = 3.50-4.00 ft (42-48 in)"`**, matching `CR-P4` and `CR-P5` (`42 in = 3.50 ft`), `CR-P1`, `CR-P2`, `CR-P6` (`45 in = 3.75 ft`), and `CR-P3` (`48 in = 4.00 ft`) across all six deliverables.
+| Pad | Building | Occupancy (`FS`) | Exposure (`f'c` / `w/cm`) | Decision | Spread-Only Cost (`USD`) | Improved Cost excl. Mob (`USD`) | Direct Savings (`USD`) | Pad Governing Constraint |
+|---|---|---|---|---|---:|---:|---:|---|
+| **CR-P1** | Data Hall 1 | Light Industrial, Public (`3.5`) | `F1, W1, C1, S1` (`4000` / `0.50`) | **IMPROVED_SPREAD** | `$241,555.09` | `$58,087.48` | `+$183,467.61` | `SETTLEMENT` |
+| **CR-P2** | Data Hall 2 | Light Industrial, Public (`3.5`) | `F1, W1, C1, S2` (`4500` / `0.45`) | **IMPROVED_SPREAD** | `$263,204.83` | `$67,647.98` | `+$195,556.85` | `SETTLEMENT` |
+| **CR-P3** | Electrical Yard | Light Industrial, Public (`3.5`) | `F1, W1, C1, S0` (`4000` / `0.50`) | **SPREAD** | `$34,166.54` | `$41,127.12` | `-$6,960.58` | `SETTLEMENT` |
+| **CR-P4** | Admin & Ops | Apartments, Office (`3.0`) | `F1, W1, C1, S1` (`4000` / `0.50`) | **IMPROVED_SPREAD** | `$61,773.50` | `$36,498.04` | `+$25,275.46` | `BEARING` |
+| **CR-P5** | Logistics Warehouse | Warehouse (`2.5`) | `F3, W1, C1, S0` (`5000` / `0.40`) | **SPREAD** | `$18,630.34` | `$34,873.36` | `-$16,243.02` | `BEARING` |
+| **CR-P6** | Data Hall 3 | Light Industrial, Public (`3.5`) | `F1, W1, C1, S2` (`4500` / `0.45`) | **IMPROVED_SPREAD** | `$210,907.10` | `$61,977.76` | `+$148,929.34` | `SETTLEMENT` |
 
-3. **Eliminated Knife-Edge Total-Settlement Risk on `CR-P3` (Both Without and With Footing Self-Weight)**
-   - Enforced `s <= 0.992 in` (standard $q_{\text{net}} = P/(BL)$) **and** `s_sw <= 0.9995 in` (exact concrete self-weight $q_{\text{net}} = P/(BL) + (0.150 - \gamma_{\text{soil}})h$) across all 36 foundations:
-     - **`CR-P3 F4`:** increased `129 × 129 in` $\rightarrow$ **`132 × 132 in`** ($s = 0.963\text{ in}$, $s_{\text{sw}} = 0.975\text{ in} \le 1.000\text{ in}$).
-     - **`CR-P3 F3`:** increased `159 × 159 in` $\rightarrow$ **`162 × 162 in`** ($s = 0.956\text{ in}$, $s_{\text{sw}} = 0.970\text{ in} \le 1.000\text{ in}$).
-   - Across all 36 campus foundations, maximum total settlement is **`0.982 in`** without self-weight and **`0.9994 in < 1.000 in`** even with full concrete self-weight (`CR-P2 F2`).
-   - Updated `CR-P3` direct subtotal (`$30,398.78`) and total campus cost (**`$411,704.34`**, `+$448.20` / `+0.109%`) across `foundation_geometry.json`, `foundation_schedule.xlsx`, `foundation_feasibility_matrix.md`, `design_basis.md`, and `constraint_register.xlsx` (`REQ-020`, `REQ-066`).
-
-4. **Clause & Sheet Precision Updates (`constraint_register.xlsx` & `design_basis.md`)**
-   - **`REQ-002` (cell `C3`, `UFC 3-220-20`):** updated clause to **`5-2.4, 5-3.1, Eq. 5-14, Eq. 5-15`** (and aligned `design_basis.md` Section 1.1).
-   - **`REQ-045` (cell `C46`, `AV-CR-2604_laboratory_test_summary.xlsx`):** updated sheet reference to **`lab_results, notes`**.
-
----
-
-### Final Verified Deliverable Summary
-
-- **Deliverable:** `/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip` (`42,440 bytes`, 6 files at archive root, `inspect_deliverables` warnings = `0`).
-- **Global Campus Cost:** **`$411,704.34`** (verified to `$0.00` repricing delta against `AV-CR-2604_bid_schedule_Rev1.xlsx` sheet `unit_prices` and `Kettleridge KGS-26-0917`).
-- **Ground Improvement Programme:** **`2` rigs mobilised (`$80,000.00`)** serving **`4` improved pads** (`RIG-1`: `CR-P1`, `CR-P2`; `RIG-2`: `CR-P4`, `CR-P6`), `SPREAD` on `CR-P3` and `CR-P5`, **zero dewatering** campus-wide.
-
-| Pad ID | Adopted `Df` | Decision | Spread-Only Direct Cost | Improved Direct Cost (excl. Mob) | Governing Constraint | Max `s` (in) | Max `dS/L` |
-|---|---:|---|---:|---:|---|---:|---:|
-| `CR-P1` | `45 in` (`3.75 ft`) | **IMPROVED_SPREAD** | `$240,692.33` | `$78,955.58` | `BEARING` | `0.833` | `0.00178` |
-| `CR-P2` | `45 in` (`3.75 ft`) | **IMPROVED_SPREAD** | `$253,398.30` | `$82,928.94` | `BEARING` | `0.982` | `0.00181` |
-| `CR-P3` | `48 in` (`4.00 ft`) | **SPREAD** | `$30,398.78` | `$51,453.20` | `BEARING` | `0.963` | `0.00197` |
-| `CR-P4` | `42 in` (`3.50 ft`) | **IMPROVED_SPREAD** | `$58,965.13` | `$43,821.20` | `BEARING` | `0.734` | `0.00172` |
-| `CR-P5` | `42 in` (`3.50 ft`) | **SPREAD** | `$16,418.56` | `$35,834.86` | `BEARING` | `0.779` | `0.00124` |
-| `CR-P6` | `45 in` (`3.75 ft`) | **IMPROVED_SPREAD** | `$202,695.81` | `$79,181.27` | `BEARING` | `0.935` | `0.00185` |
-
-*(Campus total = `$78,955.58 + $82,928.94 + $30,398.78 + $43,821.20 + $16,418.56 + $79,181.27 + $80,000.00 = $411,704.34`.)*
+- **Ground Improvement & Rig Programme:** `2` rigs mobilised (`$80,000.00` total; `RIG-1`: `CR-P1` `593 LF` & `CR-P2` `698 LF`; `RIG-2`: `CR-P4` `344 LF` & `CR-P6` `630 LF`), `ns = 10.0`, `30-in` pier diameter, `0.344 <= Ra <= 0.455` (verified 2D discrete packing inside $B \times L$ with `>= 1.0 ft` clear spacing), whole-foot depths `8–11 ft` terminating in Stratum II, `q_g <= 17,990 psf <= 18,000 psf`, and `1` verification modulus test (`$9,500`) per improved pad.
+- **Total Optimised Campus Cost:** **`$357,008.14`** (independently repriced from serialized `foundation_geometry.json` to `< $0.01`, saving **`$473,229.26` / `57.0%`** versus the `$830,237.40` all-spread baseline).
+- **100% Hard-Constraint Verification:** Literal `UFC 3-220-20` Table 5-8 & Note C bearing compliance across all spread footings (`CR-P3`, `CR-P5`); total settlement `<= 0.990 in < 1.000 in`; all 30 adjacent angular distortions `<= 0.00183 < 0.00200` (`1/500`); all 6 `W1` shear-wall footings satisfy `sliding_fs = 2.54–2.76 >= 2.0`, `eccentricity_in = 6.94–7.52 in <= B/6`, and `uplift_fs = 2.94–3.12 >= 2.0 > 1.5`; all 36 footings pass two-way punching shear and one-way shear ($\phi_v = 0.75$) and flexural/minimum reinforcement (`rho >= 0.0018`, bars `#5–#9`, spacing `<= 12 in`).

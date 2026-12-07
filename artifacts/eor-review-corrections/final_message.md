@@ -1,46 +1,57 @@
-The EOR design review correction package for **Fleet Data Center Increment 2, Work Order 74213 (NSA Ventura Bay)** covering **BP-2** (`N40085-26-R-2041`) and **BP-3** (`N40085-26-R-3018`) has been completed, mathematically optimized, verified, and packaged to:
+The EOR review correction package for **Fleet Data Center Increment 2, Work Order 74213** (NSA Ventura Bay — Bid Packages **BP-2** and **BP-3**) has been completed, verified, and written to:
 
-- **`/filesystem/dc_structural__eor_revision__blind/output/submission.zip`** (`29,230` bytes compressed, `58,391` bytes uncompressed, `0` validation warnings)
-
-### Deliverable Contents (7 Top-Level Files)
-1. `disposition_register.csv` — Complete three-part evaluation, response, transitive cross-discipline impact sweep, and closure for all 34 EOR review comments (16 BP-2, 18 BP-3) matching `disposition_register.schema.json`.
-2. `sheet_index.csv` — Regenerated drawing indexes for both packages (31 BP-2 sheets including added `S-202` and `M-503`; 25 BP-3 sheets including added `A-402` and `M-502`) ordered per **A/E/C CAD Standard Release 6.2 Table 2-3** (`G, GI, C, S, A, M, E, T`, Structural `S` before Architectural `A`) and **Section 2.4.4.2** (general notes, abbreviations, and legends preceding all other sheets in their discipline: `M-003` before `M-001/M-002`, `E-004` before `E-001/E-002`, and `A-002` before `A-001`).
-3. `revision_log.csv` — Revision (Issue) block entries for all 16 BP-2 delivered sheets (Mark `3`, `REVISED IN ACCORDANCE WITH AMDT 0003`, `SEP 2026`, set-wide Overflow Option `2` spilling to `ROW_POSITION = 9` on all 6 full 8-row sheets) and all 17 BP-3 delivered sheets (explicit no-revision-entry rows for pre-advertisement re-issue).
-4. `issue_plan.csv` — Discipline-intact PDF bundling strictly obeying **FC 1-300-09N Paragraphs 12-3.5.1, 12-3.5.2.1, 12-3.5.5 (Figure 12-5), and 12-3.5.6** (`<= 50.0 MB` and `<= 50 sheets` per bundle).
-5. `continuation_sheet.md` — SF 30 Block 14 Continuation Sheet for BP-2 Amendment `0003` (`74213Amend0003.pdf`) formatted per **FC 1-300-09N Paragraphs 18-5, 18-5.1, and Figure 18-1** (including `DRAWINGS` `ADD`/`REPLACE` updates to `GI-001` and `DOCUMENT 00 01 15 LIST OF DRAWINGS`, Section `1.2 Contract Drawings`), followed by the pre-advertisement non-amendment statement for BP-3.
-6. `constraint_register.xlsx` — `59` active governing requirement rows (`CONSTRAINT REGISTER` sheet, `<= 3` verified clauses per row, zero superseded/cancelled/other-agency documents).
-7. `design_basis.md` — Embedded single fenced `json` block plus complete evidence-backed engineering narratives (a), (b), (c), and (d).
+- **`/filesystem/dc_structural__eor_revision__blind/output/submission.zip`** (`28,888` bytes, `63,024` bytes uncompressed; `0` warnings via `inspect_deliverables`)
 
 ---
 
-### Key Engineering Decisions, Discrepancies, & Certified Optimal Objectives
+### 1. Deliverable Contents (7 Top-Level Files)
 
-| Parameter | BP-2 (`N40085-26-R-2041`) | BP-3 (`N40085-26-R-3018`) |
-| :--- | :---: | :---: |
-| **Issue State** | `AMENDMENT` (`FC 1-300-09N` 18-1) | `PRE_ADVERTISEMENT_REISSUE` |
-| **Change Number** | `0003` (`FC 1-300-09N` 18-3) | `""` (none prior to advertisement) |
-| **Controlling Deadline** | `2026-09-28` (Bid Opening) | `2026-11-09` (CO Memo Para 3 Adv. Date) |
-| **Backcheck Window** | `15` calendar days (`ER 415-1-11` 6.e.(4)) | `30` calendar days (`ER 415-1-11` 6.g) |
-| **Production Duration** | `14` days (`ceil(16/4) + 3×3 + 1×1`) | `12` days (`ceil(17/4) + 3×2 + 1×1`) |
-| **Schedule Delay (`D`)** | `1` calendar day (`2026-09-29` vs `09-28`) | `0` calendar days (`2026-10-12` vs `11-09`) |
-| **Re-Issued / Added Sheets** | `14` re-issued (incl. `GI-001`) + `2` added (`S-202`, `M-503`) | `15` re-issued (incl. `GI-001`) + `2` added (`A-402`, `M-502`) |
-| **PDF Bundles (`<= 50 MB`)** | `3` bundles (`G+M`: 48.6 MB, `S`: 38.3 MB, `C+E`: 32.6 MB) | `2` bundles (`G+A+T`: 48.7 MB, `S+M+E`: 42.5 MB) |
-| **Revision Layers** | `G-ANNO-REVC`, `G-ANNO-REVS` | `G-ANNO-REVC`, `G-ANNO-REVS` |
-| **Overflow Option** | Option `2` set-wide (`$1,760` vs `$3,120` Opt. 1; saves `$1,360`) | `NONE` (`$0`) |
-| **Ledger Breakdown (USD)** | Bundles `$14,400` + Sheets/Markup `$19,884.56` + Added `$12,800` + Rev Marks `$3,360` + Overflow `$1,760` + Non-Concur `$2,400` + Delay `$2,740` | Bundles `$9,600` + Sheets/Markup `$21,203.04` + Added `$12,800` + Rev Marks `$0` + Overflow `$0` + Non-Concur `$2,400` + Delay `$0` |
-| **Certified Optimal Total** | **`$57,344.56`** | **`$46,003.04`** (saves **`$56,520.00`** vs Amendment) |
+1. **`disposition_register.csv`** (34 comment rows: 16 BP-2, 18 BP-3) — Exact `disposition_register.schema.json` columns & enums, with `PRIMARY_SHEET` and `PRIMARY_VIEW` extracted directly from PDF drawing blocks, full transitive cross-discipline `SHEETS_CHANGED` / `SHEETS_IMPACTED` sweeps, three-part resolutions, void grounds (`>= 4` words), and non-concurrence justifications (`>= 6` words).
+2. **`sheet_index.csv`** (56 rows: 31 BP-2, 25 BP-3) — Exact `sheet_index.schema.json` columns & enums, re-sequenced per **A/E/C CAD Standard Release 6.2** (`Table 2-3` and `2.4.4.2`): BP-2 ordered `G, C, S, M, E` (`M-003` before `M-001`, `E-004` before `E-001`) with added sheets **`S-202`** and **`M-503`**; BP-3 ordered `G, S, A, M, E, T` (Structural ahead of Architectural; `A-002` before `A-001`) with added sheets **`A-402`** and **`M-502`**.
+3. **`revision_log.csv`** (33 rows: 16 BP-2, 17 BP-3) — Exact `revision_log.schema.json` columns & enums. All 16 BP-2 rows carry `MARK = 3`, `DATE = SEP 2026`, and set-wide `OVERFLOW_OPTION = 2` (`ROW_POSITION = 9` on the 6 full 8-row sheets `C-101`, `S-101`, `S-102`, `S-502`, `M-101`, `M-501`; `ROW_POSITION = 1` on added sheets `S-202`, `M-503`). All 17 BP-3 rows record `OVERFLOW_OPTION = NONE` with no revision entry under pre-advertisement re-issue.
+4. **`issue_plan.csv`** (33 sheet-level rows: 16 BP-2, 17 BP-3) — Exact `issue_plan.schema.json` columns & enums (`5.5 MB` for added sheets per `production_rate_schedule.xlsx`), keeping every discipline intact and every PDF bundle `<= 50 MB` and `<= 50` sheets:
+   - **BP-2 (3 bundles):** `74213Amend0003dwg1of3.pdf` (`G;M`, 7 sheets, **48.6 MB**), `74213Amend0003dwg2of3.pdf` (`C;E`, 4 sheets, **32.6 MB**), `74213Amend0003dwg3of3.pdf` (`S`, 5 sheets, **38.3 MB**).
+   - **BP-3 (2 bundles):** `74213dwg1of2.pdf` (`G;A;T`, 10 sheets, **48.7 MB**), `74213dwg2of2.pdf` (`S;M;E`, 7 sheets, **42.5 MB**).
+5. **`continuation_sheet.md`** — Formal **BP-2 Amendment `0003`** Continuation Sheet (`74213Amend0003.pdf`) per **FC 1-300-09N** `18-5.1` and `Figure 18-1` (updating `GI-001` Drawing Index and `DOCUMENT 00 01 15 LIST OF DRAWINGS`, `1.2 Contract Drawings`, with `[NAVFAC DWG NO. PENDING]` for `S-202` and `M-503`), followed by a concise no-amendment statement for **BP-3**.
+6. **`constraint_register.xlsx`** — `71` atomic rows (`CONSTRAINT REGISTER` sheet matching `constraint_register_template.xlsx`), strictly citing only active governing documents (zero superseded, cancelled, out-of-agency, or out-of-scope documents), with 100% verified clauses and values.
+7. **`design_basis.md`** — Embeds the single required fenced `json` summary block followed by quoted-evidence narratives resolving (a) the revision-graphics layer precedence, (b) BP-2 and BP-3 issue states and BCOES backcheck windows, and (c) the BP-2 set-wide Revision (Issue) block overflow decision.
 
-### Summary of Cross-Document Audits & Core Findings
-- **Void Markups (9 total, closed `VOID`):**
-  1. *Superseded submittal sheets* (`ERDC/ITL SR-21-6` Section 2): `EOR-2-021` (`S-102` 90% superseded), `EOR-3-012` (`T-501` 60% superseded).
-  2. *Missing annotation timestamps* (`ER 1165-2-217` 5.8.1–5.8.2): `EOR-2-019` (`MK-2-019` on `S-501`), `EOR-3-020` (`MK-3-020` on `S-501`).
-  3. *Authors absent from `reviewer_roster.csv`* (`FAR 52.236-25`, `ER 1165-2-217` 5.5.1): `EOR-2-017` (`G. Halvorsen`), `EOR-3-022` (`C. Ballantyne`).
-  4. *Out-of-discipline reviewers* (`FAR 52.236-25`, `FC 1-300-09N` 2-5): `EOR-2-015` (`M. Delacroix`, Electrical PE on Mechanical `M-301`), `EOR-3-016` (`M. Delacroix`, Electrical PE on Architectural `A-501`), `EOR-3-018` (`P. Okonjo`, Civil PE on Architectural `A-502`).
-- **Prior 60% Elevated Closures (2 total, `CLOSED_ELEVATED`):** `EOR-2-033` (BP-2) and `EOR-3-036` (BP-3) were closed on `2026-03-27` with elevated-for-resolution notation and not reopened (`review_checklist_BP-2.csv`, `review_checklist_BP-3.csv`; `ER 1165-2-217` 5.9.1.2).
-- **Non-Directive Cost Optimization (`ER 1165-2-217` 5.8.5):** Exact binary enumeration over all preferential clarifications confirms that documenting non-concurrence strictly on `EOR-2-011` (BP-2, avoiding `C-501` and `C-301`, saving `$556.80`) and `EOR-3-030` (BP-3, avoiding `S-301` and `S-102` and preventing a 3rd BP-3 PDF bundle, saving `$4,924.64`) while concurring on the remaining low-marginal-cost clarifications achieves the global cost minimum.
-- **Revision-Graphics Layer Precedence (`FC 1-300-09N` 12-3.3.4):** Chapter 12 takes first precedence only where applicable; `12-3.6.1` (`Z-ANNO-REVC`/`Z-ANNO-REVS`) is scoped strictly to Record Drawings (explaining `record_fy23/` and excluded by CO Memo Para 7). Stepping to the second tier in `12-3.3.4`, **A/E/C CAD Standard Release 6.2 Appendix A** (`G-ANNO-REVC`, `G-ANNO-REVS`) governs both pre-award packages and matches all 52 current drawing PDF layer tables.
-- **BP-3 Schedule Discrepancy & Backcheck Window:** The later CO Memorandum (`26 August 2026`, Para 3) supersedes `solicitation_schedule.csv` (`2026-10-12`) with a scheduled advertisement date of `2026-11-09` (bid opening `2026-11-12`). Pre-advertisement incorporation satisfies the **30-calendar-day** pre-advertisement backcheck (`ER 415-1-11` 6.g) with 28 days float (`D = 0`), whereas advertising on `2026-11-09` and issuing an amendment leaves only 3 days before bid opening against the **15-calendar-day** comment backcheck duration (`ER 415-1-11` 6.e.(4)), causing 12 days of bid-opening delay (`$51,360`) plus revision marks and overflow (`+$56,520.00`).
-- **Title-Block Defects on Re-Issued Sheets (`FC 1-300-09N` 12-4.1, `FAR 52.236-25`):**
-  - BP-2: `E-501` (`SEAL_DISCIPLINE_MISMATCH` — Mechanical seal on Electrical sheet) and `S-301` (`CHK_EQUALS_DRW` — `CHK = DRW = RCM`). Unchanged `C-102` is not re-issued.
-  - BP-3: `A-501` (`CHK_EQUALS_DES` — `CHK = DES = HGB`) and `M-101` (`SEAL_DISCIPLINE_MISMATCH` — Electrical seal on Mechanical sheet). Unchanged `T-101` is not re-issued.
-- **Excluded / Rejected Material:** Cancelled `UFC 1-300-09N`, superseded `A/E/C CAD Standard R6.0 (TR-12-6)`, legacy `GSA PBS CAD Standards`, `fire_protection_comment_log_BP-2.csv` (other discipline/task order), `superseded/` prints, `sheet_index_export_BP-2_90pct_SUPERSEDED.xlsx`, and `record_fy23/` reference prints were excluded from governing criteria and verified absent from `constraint_register.xlsx`. Automated licensing and citation audits confirmed max verbatim overlap `<= 11` words (strictly below the 16-word threshold) and 100% valid governing citations.
+---
+
+### 2. Key Governing Decisions, Discrepancies & Optimized Cost Ledgers
+
+- **Governing vs. Rejected Documents:** Applied **FC 1-300-09N (2024 Change 1)**, **A/E/C CAD Standard R6.2 (ERDC/ITL SR-24-3)**, **A/E/C Graphics Standard R2.2 (ERDC/ITL SR-23-1)**, **ER 1165-2-217** and **ERDC/ITL SR-21-6** (markup conventions only, per CO Memorandum para 7), **ER 415-1-11**, and **FAR 52.236-25 / 36.609-4**. Rejected cancelled `UFC 1-300-09N`, superseded `A/E/C CAD R6.0 (TR-12-6)`, legacy `GSA PBS CAD Standard`, unadopted `ER 1110-1-8159`, out-of-scope `fire_protection_comment_log_BP-2.csv`, superseded `90%`/`60%` prints, and prior-contract `record_fy23` prints.
+- **Revision-Graphics Layer Precedence (`FC 1-300-09N 12-3.3.4`):** `FC 1-300-09N 12-3.6.1` (`Z-ANNO-REVC` / `Z-ANNO-REVS`) governs post-construction **Record Drawings** only. For pre-award contract drawings and amendments, `12-3.3.4` defers to **A/E/C CAD Standard R6.2** (`4.2.1`, `Appendix A`), so **BP-2 Amendment `0003`** uses **`["G-ANNO-REVC", "G-ANNO-REVS"]`** and **BP-3 (`PRE_ADVERTISEMENT_REISSUE`)** uses **`[]`**.
+- **Void Markups (10 total) & Closed Elevated Comments (2 total):**
+  - **BP-2 Void (5):** `EOR-2-015` (out-of-discipline Electrical PE on `M-301`), `EOR-2-017` (off-roster author G. Halvorsen), `EOR-2-019` (undated annotation on `S-501`), `EOR-2-021` (placed on 90% superseded `S-102`), `EOR-2-027` (unregistered Construction Representative K. Aoyama).
+  - **BP-3 Void (5):** `EOR-3-012` (placed on 60% superseded `T-501`), `EOR-3-016` (Electrical PE on `A-501`), `EOR-3-018` (Civil PE on `A-502`), `EOR-3-020` (undated annotation on `S-501`), `EOR-3-022` (off-roster author C. Ballantyne).
+  - **Closed Elevated (`ER 1165-2-217 5.9.1.2`):** `EOR-2-033` (`S-002`) and `EOR-3-036` (`A-301`) retain their unopened `2026-03-27` 60%-review elevated closures (`CLOSED_ELEVATED`, zero sheet changes, zero non-concurrence fees).
+  - **PPI/RFI Log (`ppi_rfi_log.xlsx`):** All 4 entries (`PPI-2-001`, `PPI-2-002`, `PPI-2-003`, `RFI-3-001`) are closed with `AMENDMENT REQUIRED = NO`.
+- **Re-Issued Title Block Defects (`FC 1-300-09N 2-5, 12-4.1`; `FAR 52.236-25`):**
+  - **BP-2:** `E-501` (`SEAL_DISCIPLINE_MISMATCH`), `S-301` (`CHK_EQUALS_DRW`). *(Baseline-only defect on unchanged `C-102` excluded.)*
+  - **BP-3:** `A-501` (`CHK_EQUALS_DES`), `M-101` (`SEAL_DISCIPLINE_MISMATCH`). *(Baseline-only defect on unchanged `T-101` excluded.)*
+- **Schedule, Issue State & Certified Global Minimum Cost Ledgers** (verified to `$0.00` against `production_rate_schedule.xlsx` and `CO Memorandum` para 4; start `2026-08-31`):
+
+| Metric / Cost Line | BP-2 (`AMENDMENT`, `0003`) | BP-3 (`PRE_ADVERTISEMENT_REISSUE`) |
+| --- | ---: | ---: |
+| Controlling Milestone / Backcheck Window | Bid Open `2026-09-28` / **15 days** (`ER 415-1-11 6.e.(4)`) | Advertise `2026-11-09` (CO Memo para 3) / **30 days** (`ER 415-1-11 6.g.`) |
+| Production Days / Extension Days (`D`) | `14` days (finishes `2026-09-14`) / **`D = 1`** | `12` days (finishes `2026-09-12`) / **`D = 0`** |
+| Sheets (Re-issued + Added) / Bundles | `14 + 2 = 16` sheets / `3` bundles | `15 + 2 = 17` sheets / `2` bundles |
+| Documented Non-Concurrences | `1` (`EOR-2-011`, saves `$556.80`) | `1` (`EOR-3-030`, saves `$4,924.64`) |
+| Revision Overflow Option (Set-Wide) | **Option 2** (`$1,760` vs `$3,120` Opt 1; saves `$1,360`) | **`NONE`** (`$0`) |
+| `bundles_usd` (`$4,800`/bundle) | `$14,400.00` | `$9,600.00` |
+| `sheets_usd` (`$1,150`/sheet + `$26`/in²) | `$19,678.64` (`137.64 in²`) | `$21,203.04` (`152.04 in²`) |
+| `added_sheets_usd` (`$6,400`/sheet) | `$12,800.00` | `$12,800.00` |
+| `revision_marks_usd` (`$240`/revised sheet) | `$3,360.00` | `$0.00` |
+| `overflow_option_usd` (`$880`/full sheet `>= 3` blocks) | `$1,760.00` (`M-501`, `S-502`) | `$0.00` |
+| `non_concurrence_usd` (`$2,400`/comment) | `$2,400.00` | `$2,400.00` |
+| `delay_usd` (`2,600*D + 140*D²`) | `$2,740.00` | `$0.00` |
+| **`total_usd` (Certified Global Minimum)** | **`$57,138.64`** | **`$46,003.04`** |
+
+---
+
+### 3. Verification Summary
+
+- **Schema & Cross-File Consistency:** All 4 CSVs match their `project/templates/*.schema.json` headers and enum values 100%; `sheet_index.csv` (`IN_THIS_ISSUE=YES`), `revision_log.csv`, and `issue_plan.csv` match 1-to-1 across all 33 issued sheets.
+- **Licensing & Citation Compliance:** Automated check across all 10 standard PDFs and 2 CFR XML files confirmed **`0` verbatim runs `>= 12` consecutive words** (well below the 16-word hard threshold), and every cited standard/regulation clause was verified directly against the shipped corpus.
+- **Deliverable Hygiene:** `inspect_deliverables` confirmed `0` warnings on `/filesystem/dc_structural__eor_revision__blind/output/submission.zip` and on all extracted CSV and XLSX files.
